@@ -1,7 +1,7 @@
 /* Cap 27 — service worker.
    La coque (page, manifeste, icônes) est servie depuis le cache puis rafraîchie en arrière-plan.
    Les données sont prises sur le réseau quand il est là, et servies depuis le cache sinon. */
-const CACHE = 'cap27-v2';
+const CACHE = 'cap27-v3';
 const COQUE = ['./', './index.html', './manifest.webmanifest', './icone-180.png', './icone-192.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
