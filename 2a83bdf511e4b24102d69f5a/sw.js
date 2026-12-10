@@ -1,8 +1,8 @@
 /* Cap 27 — service worker.
-   L'app doit s'ouvrir dans le TGV, dans l'usine, dans le métro : la coque est mise en cache,
-   les données sont prises sur le réseau quand il est là, et servies depuis le cache sinon. */
-const CACHE = 'cap27-v1';
-const COQUE = ['./index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png'];
+   La coque (page, manifeste, icônes) est servie depuis le cache puis rafraîchie en arrière-plan.
+   Les données sont prises sur le réseau quand il est là, et servies depuis le cache sinon. */
+const CACHE = 'cap27-v2';
+const COQUE = ['./', './index.html', './manifest.webmanifest', './icone-180.png', './icone-192.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUE)).then(() => self.skipWaiting()));
@@ -17,25 +17,29 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const estDonnees = req.url.indexOf('cap27.json') >= 0;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  if (estDonnees) {
-    // Le réseau d'abord : on veut la version fraîche. Sinon la dernière connue.
+  if (url.pathname.endsWith('/cap27.json')) {
+    // Le réseau d'abord. Une seule entrée en cache, sans les paramètres d'URL,
+    // pour que la dernière version connue se retrouve hors ligne.
+    const cle = url.origin + url.pathname;
     e.respondWith(
       fetch(req).then(rep => {
-        const copie = rep.clone();
-        caches.open(CACHE).then(c => c.put(req, copie));
+        if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then(c => c.put(cle, copie)); }
         return rep;
-      }).catch(() => caches.match(req).then(r => r || Response.error()))
+      }).catch(() => caches.match(cle).then(r => r || Response.error()))
     );
     return;
   }
-  // La coque : le cache d'abord, c'est instantané.
-  e.respondWith(caches.match(req).then(r => r || fetch(req).then(rep => {
-    if (rep.ok && rep.type === 'basic') {
-      const copie = rep.clone();
-      caches.open(CACHE).then(c => c.put(req, copie));
-    }
-    return rep;
+
+  // La coque : le cache répond tout de suite, le réseau met à jour pour la prochaine ouverture.
+  e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(enCache => {
+    const reseau = fetch(req).then(rep => {
+      if (rep.ok && rep.type === 'basic') c.put(req, rep.clone());
+      return rep;
+    });
+    if (enCache) { reseau.catch(() => {}); return enCache; }
+    return reseau;
   })));
 });
