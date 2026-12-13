@@ -23,7 +23,7 @@
   --fond:#f5f4f0; --surface:#fff; --creux:#eceae4; --encre:#1b1b19; --t2:#5d5c57; --t3:#8b8a84;
   --trait:rgba(27,27,25,.1); --trait-fort:rgba(27,27,25,.2);
   --accent:#2747c7; --sur-accent:#fff; --accent-fond:#e8ecfb;
-  --rouge:#b3261e; --orange:#9a4a00; --vert:#1c7a3c;
+  --rouge:#b3261e; --orange:#9a4a00; --vert:#1a7338;
   --cl:.52; --cc:.13;
   --barre:rgba(245,244,240,.88);
   --ombre:0 1px 2px rgba(27,27,25,.05),0 6px 20px rgba(27,27,25,.05);
@@ -55,7 +55,7 @@ html{-webkit-text-size-adjust:100%;font-size:100%}
 body{background:var(--fond);color:var(--encre);font:var(--f4)/1.35 var(--police);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(60px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
   -webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;text-align:left}
 a{color:var(--accent);text-decoration:none}
 ul{list-style:none}
@@ -266,6 +266,40 @@ kbd{display:inline-block;min-width:22px;padding:1px 5px;border:1px solid var(--t
 
 .long{font-size:var(--f3);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--e4)}
 
+/* ── textes à copier ── */
+.lg.mix{padding:0;align-items:stretch}
+.lm{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) var(--e2) var(--e2) var(--e4);transition:background-color .12s}
+.lm:active{background:var(--creux)}
+.une{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp{flex:none;align-self:center;min-width:80px;margin-right:var(--e3);padding:0 var(--e3);color:var(--accent);font-weight:600}
+.cp.ok{color:var(--vert)}
+.chp{display:block;margin-bottom:var(--e3)}
+.chp > span{display:flex;justify-content:space-between;gap:var(--e3);font-size:var(--f2);color:var(--t2);margin-bottom:var(--e1)}
+.chp input,.chp select,.chp textarea{display:block;width:100%;min-height:48px;padding:var(--e3);border:1px solid var(--t3);border-radius:10px;
+  background:var(--surface);font-size:var(--f4);line-height:1.45}
+.chp textarea{min-height:220px;resize:vertical}
+.chp input:focus-visible,.chp select:focus-visible,.chp textarea:focus-visible{outline-offset:0}
+.idees{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.chemin{font-size:var(--f2);line-height:1.45;color:var(--t2);margin-top:var(--e3);overflow-wrap:anywhere}
+.chemin b{font-weight:500;color:var(--encre)}
+
+/* ── portes ouvertes : l’état se lit au mot et à la forme du point, pas à la seule couleur ── */
+.pastille{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px var(--e2);border-radius:999px;background:var(--creux);
+  color:var(--encre);font-size:var(--f2);font-weight:500;white-space:nowrap;vertical-align:middle}
+.pastille::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--vert)}
+.pastille.non::before{background:none;box-shadow:inset 0 0 0 2px var(--orange)}
+.tx > .po-l{margin-top:var(--e2);font-size:var(--f3);line-height:1.7;color:var(--encre)}
+.po-l strong{font-weight:600;white-space:nowrap}
+.po-l.rien,.po-l i{font-style:normal;color:var(--t2)}
+.po-l i{font-size:var(--f2)}
+.lg.po{align-items:flex-start;padding-top:var(--e3);padding-bottom:var(--e3)}
+.lg.po > .chev,.lg.po > .pastille,.lg.po > .dr{align-self:center}
+.quand b{display:block;font-weight:500;color:var(--encre)}
+.quand i{display:block;font-style:normal;font-size:var(--f2);margin-top:1px}
+.tx > .po-m{margin-top:6px}
+.po-av{box-shadow:inset 3px 0 var(--orange)}
+.passee .tx b{color:var(--t2);font-weight:400}
+
 /* ── navigation ── */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--barre);
   -webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);
@@ -358,7 +392,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   .tdb{grid-template-columns:minmax(0,10fr) minmax(0,13fr) minmax(0,10fr);gap:var(--e6)}
   #c-a,#c-b,#c-c{grid-row:1;grid-column:auto}
   #c-a{position:sticky;top:var(--e5)}
-  button.lg:hover,a.lg:hover,button.cr-m:hover,.info:hover,.ib:hover,.jr:hover{background:var(--creux)}
+  button.lg:hover,a.lg:hover,.lm:hover,button.cr-m:hover,.info:hover,.ib:hover,.jr:hover{background:var(--creux)}
   .jr.sel:hover{background:var(--accent-fond)}
   .pl-b:hover{box-shadow:inset 0 0 0 1px var(--trait-fort)}
   .btn:hover{background:var(--trait-fort)} .btn.plein:hover{background:var(--accent);opacity:.9}
@@ -474,7 +508,12 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 <!-- Dossiers -->
 <section id="v-dossiers"><div class="page">
   <header class="tete"><div class="tt"><h1 tabindex="-1">Dossiers</h1><p id="do-sous"></p></div></header>
+  <div class="seg" role="group" aria-label="Affichage">
+    <button id="do-c" data-a="dovue" data-m="cand" aria-pressed="true">Candidatures</button>
+    <button id="do-t" data-a="dovue" data-m="textes" aria-pressed="false">Textes à copier</button>
+  </div>
   <div id="do-liste"></div>
+  <div id="do-textes" hidden></div>
 </div></section>
 
 <!-- Réglages -->
@@ -529,9 +568,12 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
    pieces:{'dossier|pièce':1}, reserve:{clé:1} }. Format inchangé depuis les versions précédentes.
    Les prises du traitement se cochent une à une sous 'AAAA-MM-JJ|traitement#n' ; 'AAAA-MM-JJ|traitement'
    reste la coche du plancher (toutes les prises faites).
-   Les préférences d’affichage vivent à part, sous « cap27-ui », pour ne jamais toucher aux coches. */
+   Les préférences d’affichage vivent à part, sous « cap27-ui », pour ne jamais toucher aux coches.
+   Les textes à copier des dossiers vivent sous « cap27-textes » = { v:1, textes:[{id, titre, texte, dossier, modifie}] }
+   (dossier : '' pour un texte générique, sinon la clé de la candidature). Ils restent sur l’appareil :
+   rien de ce que tu écris n’est envoyé sur le réseau, et le site publié n’en contient aucun. */
 var D = null, E = {}, UI = {clavier: true}, EVJ = {}, SEM = 0, MODE = 'semaine', PASSE = false, VUE = 'v-jour', F = null, RETOUR = null;
-var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false;
+var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false, T = [], DOVUE = 'cand', POV = false;
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var COURTS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -635,6 +677,16 @@ function charger(){
   try { x = JSON.parse(localStorage.getItem('cap27-ui') || '{}'); if (x && x.clavier === false) UI.clavier = false; } catch (e) {}
 }
 function noter(){ try { localStorage.setItem('cap27', JSON.stringify(E)); } catch (e) {} }
+function texteValide(t){ return t && typeof t === 'object' && typeof t.id === 'string' && t.id && typeof t.titre === 'string' && typeof t.texte === 'string'; }
+function texteNet(t){ return {id: t.id, titre: t.titre.slice(0, 120), texte: t.texte, dossier: typeof t.dossier === 'string' ? t.dossier : '', modifie: typeof t.modifie === 'string' ? t.modifie : ''}; }
+function chargerTextes(){
+  var x; try { x = JSON.parse(localStorage.getItem('cap27-textes') || '{}'); } catch (e) { x = {}; }
+  T = (x && Array.isArray(x.textes) ? x.textes : []).filter(texteValide).map(texteNet);
+}
+function noterTextes(){
+  try { localStorage.setItem('cap27-textes', JSON.stringify({v: 1, textes: T})); return true; }
+  catch (e) { alert('Impossible d’enregistrer ce texte : le stockage de cet appareil est plein ou désactivé.'); return false; }
+}
 function bascule(table, cle){ if (E[table][cle]) delete E[table][cle]; else E[table][cle] = 1; noter(); }
 
 /* ── le socle ── */
@@ -957,6 +1009,13 @@ function echeances(min){
     l.push({v: 'v-dossiers', lab: 'Prochaine clôture', t: best.c.ecole || 'Dossier', d: jMoins(n), s: quand(best.p),
       cls: (best.c.etat === 'critique' || n <= 3) ? 'alerte' : (best.c.etat === 'urgente' ? 'vite' : '')});
   }
+  /* une porte ouverte déjà posée au calendrier, dans les sept jours */
+  var po = portesAVenir().filter(function(p){ return p.statut === 'au_calendrier' && ecart(p.date) <= 7 && !(p.date === AUJ && p.debut && mnt(p.debut) <= min && !p.fin); });
+  if (po.length){
+    n = ecart(po[0].date);
+    l.push({v: 'dossier:' + po[0].cle, lab: po.length > 1 ? po.length + ' portes ouvertes sous 7 jours' : 'Portes ouvertes', t: po[0].ecoles,
+      d: n === 0 ? 'Aujourd’hui' : maj(dansJ(n)), s: (n > 1 ? jourCourt(po[0].date) : '') + (po[0].debut ? (n > 1 ? ', ' : '') + hfr(po[0].debut) : '')});
+  }
   if (tr){
     n = ecart(tr.k);
     l.push({v: 'jour:' + tr.k, lab: 'Prochain train', t: titre(tr.c.titre, true).t,
@@ -1115,15 +1174,120 @@ function compte(c){
   if (cl){ n = ecart(cl.k); return {b: jMoins(n), s: 'clôture le ' + dateCourte(cl.k), cls: (c.etat === 'critique' || (n >= 0 && n <= 3)) ? 'alerte' : (c.etat === 'urgente' ? 'vite' : '')}; }
   return {b: '', s: 'Dates à confirmer', cls: ''};
 }
+/* ── portes ouvertes, réunions d’information et webinaires : « portes_ouvertes » de chaque candidature ──
+   statut : au_calendrier | pas_posee | passee. Une date dépassée est tenue pour passée même si les données ne le disent pas encore. */
+function heureSure(h){ return typeof h === 'string' && /^\d{1,2}:\d{2}$/.test(h) ? h : ''; }
+function parDate(a, b){
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  var x = a.debut ? mnt(a.debut) : 1440, y = b.debut ? mnt(b.debut) : 1440;
+  return x !== y ? x - y : a.nom.localeCompare(b.nom, 'fr');
+}
+function portesDe(c){
+  var min = minutes();
+  return (Array.isArray(c.portes_ouvertes) ? c.portes_ouvertes : []).map(function(p){
+    var d = p && typeof p === 'object' ? pd(p.date) : null; if (!d) return null;
+    var o = {date: d.k, debut: heureSure(p.debut), fin: heureSure(p.fin), nom: sansEmoji(p.nom) || 'Portes ouvertes', lieu: sansEmoji(p.lieu),
+      note: sansEmoji(p.note), statut: p.statut === 'au_calendrier' ? 'au_calendrier' : 'pas_posee'};
+    o.passee = p.statut === 'passee' || o.date < AUJ || (o.date === AUJ && !!o.fin && mnt(o.fin) <= min);
+    return o;
+  }).filter(Boolean).sort(parDate);
+}
+function pastille(p){ return '<span class="pastille' + (p.statut === 'au_calendrier' ? '">Au calendrier' : ' non">Pas posée') + '</span>'; }
+function horaire(p){ return p.debut ? (p.fin ? 'de ' + hfr(p.debut) + ' à ' + hfr(p.fin) : 'à partir de ' + hfr(p.debut)) : 'horaire non précisé'; }
+/* toutes les dates à venir, une seule ligne par porte ouverte (même date, même nom) même si deux candidatures la portent */
+function portesAVenir(){
+  var vus = {}, l = [];
+  candidatures().forEach(function(c){
+    portesDe(c).forEach(function(p){
+      if (p.passee) return;
+      var k = p.date + '|' + p.nom.toLowerCase(), x = vus[k], e = c.ecole || 'École';
+      if (!x){ x = vus[k] = p; x.cle = cleDossier(c); x.noms = []; l.push(x); }
+      else {
+        if (p.statut === 'au_calendrier') x.statut = 'au_calendrier';
+        if (!x.debut){ x.debut = p.debut; x.fin = p.fin; }
+        if (!x.lieu) x.lieu = p.lieu;
+      }
+      if (x.noms.indexOf(e) < 0) x.noms.push(e);
+    });
+  });
+  l.forEach(function(p){
+    /* « Arts et Métiers » et « Arts et Métiers — spécialité » : le nom court suffit */
+    p.ecoles = p.noms.filter(function(e){ return !p.noms.some(function(f){ return f !== e && e.indexOf(f) === 0; }); }).join(', ');
+  });
+  return l.sort(parDate);
+}
+function aPoser(p){ return p.statut !== 'au_calendrier' && ecart(p.date) <= 60; }
+function lignePorte(p){
+  var n = ecart(p.date);
+  return '<button class="lg po' + (aPoser(p) ? ' po-av' : '') + '" data-a="po" data-c2="' + esc(p.cle) + '" data-k="' + p.date + '">' +
+    '<span class="quand num"><b>' + esc(jourCourt(p.date)) + '</b>' + (p.debut ? '<i>' + hfr(p.debut) + '</i>' : '') + '</span>' +
+    '<span class="tx"><b>' + esc(p.nom) + '</b><span>' + esc([p.ecoles, p.lieu].filter(Boolean).join(' · ')) + '</span>' +
+    '<span class="po-m num">' + pastille(p) + '&ensp;' + esc(maj(dansJ(n))) + '</span></span>' + CHEV + '</button>';
+}
+/* sur la carte d’une candidature : la prochaine date, son état, et combien d’autres suivent */
+function prochainePorte(c){
+  var av = portesDe(c).filter(function(p){ return !p.passee; }), p = av[0];
+  if (!p) return '<span class="po-l rien">Portes ouvertes : aucune date publiée</span>';
+  return '<span class="po-l num"><i>Portes ouvertes :</i> <strong>' + esc(jourCourt(p.date) + (p.debut ? ' ' + hfr(p.debut) : '')) + '</strong> ' + pastille(p) +
+    (av.length > 1 ? ' <i>et ' + (av.length - 1) + (av.length > 2 ? ' autres' : ' autre') + '</i>' : '') + '</span>';
+}
+/* ── textes à copier : écrits une fois, collés dans chaque formulaire ── */
+var IDEES = ['Lettre de motivation type', 'Présentation en 3 lignes', 'Pourquoi l’apprentissage', 'Parcours', 'Projet professionnel', 'Adresse', 'Numéro INE'];
+function texteDe(id){ return T.filter(function(t){ return t.id === id; })[0] || null; }
+function dossierDe(k){ return candidatures().filter(function(c){ return cleDossier(c) === k; })[0] || null; }
+function nomDossier(k){ var c = dossierDe(k); return c ? (c.ecole || 'École') : 'Candidature retirée'; }
+function parTitre(a, b){ return a.titre.localeCompare(b.titre, 'fr'); }
+function textesPour(k){ return T.filter(function(t){ return t.dossier === k; }).sort(parTitre); }
+function apercu(t){ return t.texte.replace(/\s+/g, ' ').trim(); }
+function ligneTexte(t, pour){
+  var a = apercu(t), s = (pour ? [pour] : []).concat(a ? [a] : ['Vide, à écrire']).join(' · ');
+  return '<div class="lg mix"><button class="lm" data-a="texte" data-id="' + esc(t.id) + '"><span class="tx"><b>' + esc(t.titre || 'Sans titre') + '</b>' +
+    '<span class="une">' + esc(s) + '</span></span></button>' +
+    '<button class="btn cp" data-a="copier" data-id="' + esc(t.id) + '" aria-label="Copier : ' + esc(t.titre || 'Sans titre') + '">Copier</button></div>';
+}
+/* le dossier iCloud Drive de la candidature : mêmes règles de nom que les dossiers créés à la main */
+function nomFichiers(c){
+  return ((c.ecole || '') + ' — ' + (c.formation || '')).replace(/[\\\/:*?"<>|]+/g, '-').replace(/^[ .\-]+|[ .\-]+$/g, '')
+    .slice(0, 60).replace(/[ .\-(—]+$/, '');
+}
+function rTextes(){
+  var gen = textesPour(''), aut = T.filter(function(t){ return t.dossier; }).sort(function(a, b){
+    var x = nomDossier(a.dossier), y = nomDossier(b.dossier); return x === y ? parTitre(a, b) : x.localeCompare(y, 'fr'); });
+  var pris = {}, h = ''; T.forEach(function(t){ pris[t.titre.toLowerCase()] = 1; });
+  var idees = IDEES.filter(function(i){ return !pris[i.toLowerCase()]; });
+  h += '<button class="btn plein large" data-a="texte-neuf">Nouveau texte</button>';
+  h += '<div class="h2"><h2>Génériques</h2><span>' + (gen.length ? gen.length + (gen.length > 1 ? ' textes' : ' texte') : '') + '</span></div>' +
+    '<div class="grp">' + (gen.map(function(t){ return ligneTexte(t, ''); }).join('') ||
+      '<div class="vide">Écris ici ce que tu recolles dans chaque formulaire : lettre type, présentation, adresse, numéro INE.</div>') + '</div>';
+  if (aut.length) h += '<div class="h2"><h2>Propres à une candidature</h2><span>' + aut.length + (aut.length > 1 ? ' textes' : ' texte') + '</span></div>' +
+    '<div class="grp">' + aut.map(function(t){ return ligneTexte(t, nomDossier(t.dossier)); }).join('') + '</div>';
+  if (idees.length) h += '<div class="h2"><h2>Idées de blocs</h2></div><div class="idees">' + idees.map(function(i){
+    return '<button class="btn" data-a="texte-neuf" data-v="' + esc(i) + '">' + esc(i) + '</button>'; }).join('') + '</div>';
+  h += '<p class="pied" style="margin-top:var(--e5)">Enregistrés sur cet appareil uniquement. Tes fichiers, eux, sont dans iCloud Drive › CAP 27 › Dossiers de candidature.</p>';
+  $('do-textes').innerHTML = h;
+}
 function rDossiers(){
+  $('do-c').setAttribute('aria-pressed', DOVUE === 'cand'); $('do-t').setAttribute('aria-pressed', DOVUE === 'textes');
+  $('do-liste').hidden = DOVUE !== 'cand'; $('do-textes').hidden = DOVUE !== 'textes';
+  rTextes();
   var l = dossiersTries(), sa = salons().filter(function(s){ var p = pd(s.jusqua) || pd(s.date); return !p || p.k >= AUJ; }), h = '';
   var actifs = l.filter(function(c){ return c.etat === 'ouverte' || c.etat === 'urgente' || c.etat === 'critique'; }).length;
   $('do-sous').textContent = l.length + (l.length > 1 ? ' candidatures' : ' candidature') + (actifs ? ' · ' + actifs + (actifs > 1 ? ' ouvertes' : ' ouverte') : '');
+  if (l.length){
+    var po = portesAVenir(), ap = po.filter(aPoser).length, vues = POV ? po : po.slice(0, 6);
+    h += '<div class="h2" style="margin-top:0"><h2>Portes ouvertes à venir</h2><span class="num">' + (po.length ? po.length + (po.length > 1 ? ' dates' : ' date') +
+      (ap ? ' · ' + ap + ' à poser' : '') : '') + '</span></div><div class="grp">' +
+      (vues.map(lignePorte).join('') || '<div class="vide">Aucune date publiée pour l’instant.</div>') +
+      (po.length > 6 ? '<button class="lg plus-l" data-a="po-tout">' + (POV ? 'Réduire la liste' : 'Voir les ' + (po.length - 6) + ' dates suivantes') + '</button>' : '') + '</div>';
+    if (ap) h += '<p class="pied">« Pas posée » : la date n’est pas encore dans ton calendrier. Le trait orange marque celles des 60 prochains jours.</p>';
+    h += '<div class="h2"><h2>Candidatures</h2></div>';
+  }
   if (l.length) h += '<div class="grp">' + l.map(function(c, i){
     var e = etatDe(c), x = compte(c), np = piecesDe(c).length, ville = c.ville && c.ville !== 'a_confirmer' ? c.ville : '';
     return '<button class="lg" data-a="dossier" data-i="' + i + '"><span class="tx"><b style="font-weight:600">' + esc(c.ecole || 'École') + '</b>' +
       '<span>' + esc([c.formation, ville].filter(Boolean).join(', ')) + '</span>' +
-      '<span style="margin-top:6px"><span class="tag ' + e[1] + '">' + e[0] + '</span>' + (np ? '&ensp;' + piecesFaites(c) + ' sur ' + np + (np > 1 ? ' pièces' : ' pièce') : '') + '</span></span>' +
+      '<span style="margin-top:6px"><span class="tag ' + e[1] + '">' + e[0] + '</span>' + (np ? '&ensp;' + piecesFaites(c) + ' sur ' + np + (np > 1 ? ' pièces' : ' pièce') : '') + '</span>' +
+      prochainePorte(c) + '</span>' +
       '<span class="dr num ' + x.cls + '">' + (x.b ? '<b>' + x.b + '</b>' : '') + esc(x.s) + '</span>' + CHEV + '</button>';
   }).join('') + '</div>';
   if (sa.length) h += '<div class="h2"><h2>Salons</h2></div><div class="grp">' + sa.sort(function(a, b){ return String(a.date) < String(b.date) ? -1 : 1; }).map(function(s){
@@ -1143,10 +1307,18 @@ function fDossier(c){
   $('f-titre').textContent = c.ecole || 'Dossier';
   $('f-sous').textContent = [c.formation, c.ville && c.ville !== 'a_confirmer' ? c.ville : ''].filter(Boolean).join(', ');
   if (lienSur(c.url_candidature) && c.etat !== 'fermee')
-    h += '<a class="btn plein large" href="' + esc(c.url_candidature) + '" target="_blank" rel="noopener noreferrer">Déposer le dossier</a>';
+    h += '<a class="btn plein large" href="' + esc(c.url_candidature) + '" target="_blank" rel="noopener noreferrer">Candidater</a>';
   h += '<div class="grp">' + champ('État', '<span class="tag ' + e[1] + '">' + e[0] + '</span>') +
     champ('Ouverture', esc(maj(quand(ou)))) +
     champ('Clôture', (x.b && cl && c.etat !== 'pas_encore_ouverte' ? '<b>' + x.b + '</b>' : '') + esc(maj(quand(cl))), 'num ' + x.cls) + '</div>';
+  var po = portesDe(c), pav = po.filter(function(p){ return !p.passee; }), ppa = po.filter(function(p){ return p.passee; }).reverse();
+  h += '<div class="h2"><h2>Portes ouvertes</h2><span class="num">' + (pav.length ? pav.length + ' à venir' : '') + '</span></div><div class="grp">' +
+    (pav.length ? '' : '<div class="vide">Aucune date publiée' + (ppa.length ? ' après celle' + (ppa.length > 1 ? 's' : '') + ' déjà passée' + (ppa.length > 1 ? 's' : '') : ' pour l’instant') + '.</div>') +
+    pav.concat(ppa).map(function(p){
+      return '<div class="lg po' + (p.passee ? ' passee' : '') + '"><span class="tx"><b>' + esc(maj(jourLong(p.date)) + ' ' + dt(p.date).getFullYear()) + '</b>' +
+        '<span class="num">' + esc(maj(horaire(p)) + ' · ' + p.nom) + '</span>' + (p.lieu ? '<span>' + esc(p.lieu) + '</span>' : '') +
+        (p.note ? '<span>' + esc(p.note) + '</span>' : '') + '</span>' + (p.passee ? '<span class="dr">Passée</span>' : pastille(p)) + '</div>';
+    }).join('') + '</div>';
   if (ep.length) h += '<div class="h2"><h2>Épreuves et jalons</h2></div><div class="grp">' + ep.map(function(q){
     if (typeof q === 'string') return champ(sansEmoji(q), '');
     var d = pd(q.date), a = pd(q.du), b = pd(q.au);
@@ -1161,6 +1333,12 @@ function fDossier(c){
       return '<button class="lg' + (ok ? ' fait' : '') + '" data-a="piece" data-c2="' + esc(k + '|' + p) + '" aria-pressed="' + ok + '">' + ROND +
         '<span class="tx"><b>' + esc(maj(sansEmoji(p))) + '</b></span></button>';
     }).join('') || '<div class="vide">La liste des pièces n’est pas encore connue.</div>') + '</div>';
+  h += '<p class="chemin">Tes fichiers : iCloud Drive › CAP 27 › Dossiers de candidature › 03 Par école › <b>' + esc(nomFichiers(c)) + '</b></p>';
+  var siens = textesPour(k), gen = textesPour('');
+  h += '<div class="h2"><h2>Textes à copier</h2><span>' + (siens.length ? siens.length + ' pour cette école' : '') + '</span></div>';
+  if (siens.length || gen.length) h += '<div class="grp">' + siens.map(function(t){ return ligneTexte(t, 'Cette candidature'); }).join('') +
+    gen.map(function(t){ return ligneTexte(t, ''); }).join('') + '</div>';
+  h += '<button class="btn large" data-a="texte-neuf" data-c2="' + esc(k) + '">Nouveau texte pour cette candidature</button>';
   if (c.notes) h += '<div class="h2"><h2>Notes</h2></div><div class="grp"><div class="long">' + esc(sansEmoji(c.notes)) + '</div></div>';
   $('f-corps').innerHTML = h;
 }
@@ -1207,7 +1385,7 @@ function rPlus(){
   $('pl-clavier').setAttribute('aria-checked', UI.clavier);
   var n = Object.keys(E.coches).filter(function(k){ return k.indexOf('#') < 0; }).length;
   $('pl-etat').textContent = (n ? n + (n > 1 ? ' coches enregistrées' : ' coche enregistrée') : 'Rien d’enregistré') +
-    ' sur cet appareil. Exporte avant de changer de téléphone.';
+    ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') + '. Exporte avant de changer de téléphone.';
   var installee = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   $('pl-aide').textContent = installee ? '' : 'Pour l’installer sur iPhone ou iPad : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».';
   $('pl-inst').hidden = !invite;
@@ -1238,12 +1416,79 @@ function ouvrir(f){
 }
 function fermer(){ if (FE.open) FE.close(); }
 FE.addEventListener('close', function(){
+  var ed = F && F.t === 'texte';
+  if (ed) sauverEditeur();
   F = null;
+  if (ed && D) rendre();
   var n = retrouver(RETOUR); RETOUR = null;
   if (n && document.activeElement !== n) n.focus({preventScroll: true});
 });
+/* ── éditeur d’un texte : rien ne se perd, la fermeture enregistre ── */
+function ouvrirTexte(id, titre, dossier){
+  var t = id ? texteDe(id) : null; if (id && !t) return;
+  ouvrir({t: 'texte', id: t ? t.id : null, titre: t ? t.titre : (titre || ''), texte: t ? t.texte : '', dossier: t ? t.dossier : (dossier || ''),
+    retour: F && F.t === 'dossier' ? F : null});
+}
+function nbCar(){ var n = $('tx-corps').value.length; $('tx-n').textContent = n + (n > 1 ? ' caractères' : ' caractère'); }
+function fTexte(){
+  var o = '<option value="">Toutes les candidatures (générique)</option>' + candidatures().map(function(c){ return [cleDossier(c), (c.ecole || 'École') + (c.formation ? ', ' + c.formation : '')]; })
+    .sort(function(a, b){ return a[1].localeCompare(b[1], 'fr'); }).map(function(x){
+      return '<option value="' + esc(x[0]) + '"' + (x[0] === F.dossier ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  if (F.dossier && !dossierDe(F.dossier)) o += '<option value="' + esc(F.dossier) + '" selected>Candidature retirée</option>';
+  $('f-titre').textContent = F.id ? 'Texte' : 'Nouveau texte';
+  $('f-sous').textContent = 'Enregistré sur cet appareil uniquement';
+  $('f-corps').innerHTML = '<label class="chp"><span>Titre</span><input id="tx-titre" type="text" maxlength="120" autocomplete="off" list="tx-idees" value="' + esc(F.titre) + '"></label>' +
+    '<datalist id="tx-idees">' + IDEES.map(function(i){ return '<option value="' + esc(i) + '">'; }).join('') + '</datalist>' +
+    '<label class="chp"><span>Pour</span><select id="tx-pour">' + o + '</select></label>' +
+    '<label class="chp"><span>Texte <span id="tx-n" class="num"></span></span><textarea id="tx-corps" rows="10" spellcheck="true">' + esc(F.texte) + '</textarea></label>' +
+    '<div class="rangee"><button class="btn plein" data-a="texte-ok">Enregistrer</button><button class="btn cp" style="margin:0" data-a="copier">Copier</button></div>' +
+    (F.id ? '<button class="btn danger large" style="margin-top:var(--e3)" data-a="texte-suppr">Supprimer ce texte</button>' : '');
+  nbCar();
+}
+function sauverEditeur(){
+  if (!F || F.t !== 'texte' || !F.sale || F.fini || !$('tx-corps')) return;
+  var titre = $('tx-titre').value.trim().slice(0, 120), texte = $('tx-corps').value, pour = $('tx-pour').value, t = F.id ? texteDe(F.id) : null;
+  if (!t && !titre && !texte.trim()) return;
+  if (!t){ t = {id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)}; T.push(t); F.id = t.id; }
+  t.titre = titre || 'Sans titre'; t.texte = texte; t.dossier = pour; t.modifie = new Date().toISOString();
+  if (noterTextes()) F.sale = false;
+  /* demande au navigateur de ne pas effacer ces données quand la place manque (iOS, surtout) */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
+}
+function quitterEditeur(){
+  var r = F && F.retour;
+  if (r){ F = r; rendre(); $('f-corps').scrollTop = 0; var b = $('f-corps').querySelector('[data-a="texte-neuf"]'); if (b) b.focus({preventScroll: true}); }
+  else fermer();
+}
+function copieSecours(s){
+  var z = document.createElement('textarea'), ok = false;
+  z.value = s; z.setAttribute('readonly', ''); z.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  (FE.open ? FE : document.body).appendChild(z); z.select(); z.setSelectionRange(0, s.length);
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  z.remove(); return ok;
+}
+function copier(s, b){
+  var fin = function(ok){
+    dire(ok ? 'Copié' : 'La copie a échoué');
+    if (!b || !document.contains(b)) return;
+    if (!b.dataset.l) b.dataset.l = b.textContent;
+    b.textContent = ok ? 'Copié' : 'Échec'; b.classList.toggle('ok', ok);
+    clearTimeout(b._t); b._t = setTimeout(function(){ b.textContent = b.dataset.l; b.classList.remove('ok'); }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){ fin(true); }, function(){ fin(copieSecours(s)); });
+  else fin(copieSecours(s));
+}
+function exporterVers(quoi){
+  var o = quoi === 'textes' ? {textes: T} : JSON.parse(JSON.stringify(E)), a = document.createElement('a');
+  if (quoi === 'tout') o.textes = T;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'}));
+  a.download = 'cap27-' + (quoi === 'textes' ? 'textes' : quoi === 'tout' ? 'suivi-textes' : 'suivi') + '-' + AUJ + '.json';
+  (FE.open ? FE : document.body).appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
+}
 function rFeuille(){
   if (!F || !D) return;
+  if (F.t === 'texte'){ if (!F.pret){ F.pret = true; fTexte(); } return; }
   var h = '', t, o, k, els;
   if (F.t === 'cr'){
     o = F.o; k = F.k; t = titre(o.raw, !o.ev);
@@ -1274,6 +1519,15 @@ function rFeuille(){
     if (al.passees.length) h += '<div class="h2"><h2>Passées</h2></div><div class="grp">' + al.passees.map(ligneAlerte).join('') + '</div>';
     if (!al.avenir.length && !al.passees.length) h = '<div class="grp"><div class="vide">Rien à arbitrer.</div></div>';
   } else if (F.t === 'dossier'){ fDossier(F.c); return; }
+  else if (F.t === 'export'){
+    $('f-titre').textContent = 'Exporter';
+    $('f-sous').textContent = 'Un fichier à garder pour toi';
+    h = '<div class="grp">' + [['tout', 'Suivi et textes', 'Coches, vélo, pièces déposées et tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier'],
+      ['textes', 'Textes seuls', 'Pour les passer du PC à l’iPhone sans toucher aux coches'],
+      ['suivi', 'Suivi seul', 'Comme avant, sans tes textes']].map(function(x){
+        return '<button class="lg" data-a="exporter-v" data-v="' + x[0] + '"><span class="tx"><b>' + x[1] + '</b><span>' + esc(x[2]) + '</span></span>' + CHEV + '</button>'; }).join('') + '</div>' +
+      '<p class="pied">Le fichier avec tes textes contient ce que tu as écrit (lettres, adresse, numéro INE) : ne le dépose pas dans un espace public.</p>';
+  }
   $('f-corps').innerHTML = h;
 }
 
@@ -1345,24 +1599,44 @@ var ACTIONS = {
   theme: function(b){ ouvrir({t: 'theme', i: +b.dataset.i}); },
   alertes: function(){ ouvrir({t: 'alertes'}); },
   dossier: function(b){ var c = dossiersTries()[+b.dataset.i]; if (c) ouvrir({t: 'dossier', c: c}); },
+  po: function(b){ var c = dossierDe(b.dataset.c2); if (c) ouvrir({t: 'dossier', c: c}); },
+  'po-tout': function(){ POV = !POV; rendre(); },
   piece: function(b){ bascule('pieces', b.dataset.c2); rendre(); },
+  dovue: function(b){ DOVUE = b.dataset.m; rendre(); },
+  texte: function(b){ ouvrirTexte(b.dataset.id); },
+  'texte-neuf': function(b){ ouvrirTexte(null, b.dataset.v || '', b.dataset.c2 || ''); if (!b.dataset.v) $('tx-titre').focus(); else $('tx-corps').focus(); },
+  'texte-ok': function(){
+    if (!$('tx-titre').value.trim() && !$('tx-corps').value.trim()){ $('tx-titre').focus(); return; }
+    F.sale = true; sauverEditeur(); if (!F.sale) quitterEditeur();
+  },
+  'texte-suppr': function(){
+    if (!confirm('Supprimer ce texte ? C’est définitif.')) return;
+    var id = F.id; T = T.filter(function(t){ return t.id !== id; });
+    if (noterTextes()){ F.fini = true; quitterEditeur(); }
+  },
+  copier: function(b){
+    if (!b.dataset.id){ copier($('tx-corps').value, b); return; }
+    var t = texteDe(b.dataset.id); if (!t) return;
+    if (!t.texte.trim()) ouvrirTexte(t.id); else copier(t.texte, b);
+  },
+  'exporter-v': function(b){ exporterVers(b.dataset.v); fermer(); },
   verse: function(b){ bascule('verse', b.dataset.c2); rendre(); },
   reserve: function(b){ bascule('reserve', b.dataset.c2); rendre(); },
   velo: function(b){ var l = lundiDe(AUJ); E.velo[l] = Math.max(0, (+E.velo[l] || 0) + (+b.dataset.d)); noter(); rSuivi(); },
   aller: function(b){
     var v = b.dataset.v;
-    if (v.indexOf('jour:') === 0) allerJour(v.slice(5)); else if (v === 'alertes') ouvrir({t: 'alertes'}); else montrer(v);
+    if (v.indexOf('jour:') === 0) allerJour(v.slice(5)); else if (v === 'alertes') ouvrir({t: 'alertes'});
+    else if (v.indexOf('dossier:') === 0){
+      var c = dossierDe(v.slice(8));
+      if (!AVEC_DOSSIERS || !c){ montrer('v-dossiers'); return; }
+      VUE = 'v-dossiers'; DOVUE = 'cand'; rendre(); scrollTo(0, 0); ouvrir({t: 'dossier', c: c});
+    } else montrer(v);
   },
   voyages: function(){ PLV = true; rendre(); },
   clavier: function(){ UI.clavier = !UI.clavier; try { localStorage.setItem('cap27-ui', JSON.stringify(UI)); } catch (e) {} rendre(); },
   recharger: function(){ $('j-sous').textContent = 'Chargement…'; telecharger().catch(panne); },
   fermer: fermer,
-  exporter: function(){
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(E, null, 1)], {type: 'application/json'}));
-    a.download = 'cap27-suivi-' + AUJ + '.json';
-    document.body.appendChild(a); a.click(); a.remove();
-  },
+  exporter: function(){ if (T.length) ouvrir({t: 'export'}); else exporterVers('suivi'); },
   importer: function(){
     var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = function(){
@@ -1370,16 +1644,25 @@ var ACTIONS = {
       var l = new FileReader();
       l.onload = function(){
         var x; try { x = JSON.parse(l.result); } catch (e) { x = null; }
-        if (!x || typeof x !== 'object' || Array.isArray(x) || !x.coches){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi ».'); return; }
-        if (!confirm('Remplacer les coches de cet appareil par celles du fichier ?')) return;
-        E = normaliser(x); noter(); rendre();
+        var tx = x && typeof x === 'object' && Array.isArray(x.textes) ? x.textes.filter(texteValide).map(texteNet) : null;
+        if (!x || typeof x !== 'object' || Array.isArray(x) || (!x.coches && !tx)){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi » ou « cap27-textes ».'); return; }
+        delete x.textes;
+        if (x.coches && confirm('Remplacer les coches de cet appareil par celles du fichier ?')){ E = normaliser(x); noter(); }
+        if (tx && tx.length && confirm('Ajouter ' + (tx.length > 1 ? 'les ' + tx.length + ' textes' : 'le texte') + ' du fichier à cet appareil ? Si un texte existe déjà ici, la version la plus récente est gardée.')){
+          tx.forEach(function(n){
+            var a = texteDe(n.id);
+            if (!a) T.push(n); else if (n.modifie >= a.modifie) T[T.indexOf(a)] = n;
+          });
+          noterTextes();
+        }
+        rendre();
       };
       l.readAsText(f);
     };
     i.click();
   },
   effacer: function(){
-    if (!confirm('Effacer tes coches et tes heures de vélo sur cet appareil ? C’est définitif.')) return;
+    if (!confirm('Effacer tes coches et tes heures de vélo sur cet appareil ? C’est définitif. Tes textes à copier sont conservés.')) return;
     E = normaliser({}); noter(); rendre();
   },
   installer: function(){ if (invite){ invite.prompt(); invite = null; $('pl-inst').hidden = true; } }
@@ -1403,6 +1686,9 @@ document.addEventListener('keydown', function(ev){
     ev.preventDefault();
   } else if (k === 't' || k === 'T'){ ACTIONS.auj(); ev.preventDefault(); }
   else if (/^[1-9]$/.test(k)){ var o = onglets()[+k - 1]; if (o){ montrer(o[0], true); ev.preventDefault(); } }
+});
+document.addEventListener('input', function(ev){
+  if (F && F.t === 'texte' && ev.target.closest && ev.target.closest('#f-corps')){ F.sale = true; if (ev.target.id === 'tx-corps') nbCar(); }
 });
 $('su-saisie').addEventListener('change', function(){
   if (!D) return;
@@ -1448,7 +1734,7 @@ function tic(){
   if (a !== AUJ){ if (JOUR === AUJ) JOUR = a; AUJ = a; PASSE = false; SEM = semaineCourante(); rendre(); }
   else if (VUE === 'v-jour' && JOUR === AUJ && !FE.open) peindre(rJour);
 }
-charger(); rNav();
+charger(); chargerTextes(); rNav();
 telecharger().catch(panne);
 setInterval(tic, 30000);
 document.addEventListener('visibilitychange', function(){
@@ -1456,7 +1742,10 @@ document.addEventListener('visibilitychange', function(){
   tic();
   if (Date.now() - LU > 10 * 60000) telecharger().catch(function(){});
 });
-addEventListener('storage', function(e){ if (e.key === 'cap27'){ charger(); rendre(); } });
+addEventListener('storage', function(e){
+  if (e.key === 'cap27'){ charger(); rendre(); }
+  else if (e.key === 'cap27-textes'){ chargerTextes(); rendre(); }
+});
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 });
