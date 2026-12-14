@@ -152,7 +152,7 @@ a.lg{color:inherit}
 
 /* ── plancher ── */
 .pl-c{container-type:inline-size}
-.pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2)}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}
 .pl-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:var(--e3) 2px;border-radius:12px;
   background:var(--surface);font-size:var(--f2);font-weight:500;text-align:center;--bg:var(--surface);transition:background-color .12s}
 .pl-b:active{background:var(--creux)}
@@ -161,7 +161,6 @@ a.lg{color:inherit}
 .pl-b small{font-size:var(--f1);font-weight:400;color:var(--t2)}
 .pl-b small:empty{display:none}
 .tl > .plus-l{position:relative;z-index:1;background:var(--surface);margin-bottom:var(--e2)}
-@container (max-width:259px){ .pl{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
 /* ── échéances ── */
 .ech{margin-top:var(--e4)}
@@ -234,17 +233,6 @@ a.lg{color:inherit}
 
 /* ── suivi ── */
 .pans{display:grid;gap:var(--e5);grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start}
-.velo{display:flex;align-items:center;gap:var(--e4);padding:var(--e4)}
-.velo svg{flex:none}
-.velo .v{font-size:var(--f6);font-weight:700;letter-spacing:-.02em}
-.velo .v small{font-size:var(--f3);font-weight:400;color:var(--t2);letter-spacing:0}
-.velo p{font-size:var(--f2);color:var(--t2);margin-top:2px}
-.saisie{display:flex;gap:var(--e2);padding:var(--e3) var(--e4) var(--e4);flex-wrap:wrap}
-.saisie .btn{flex:1;padding:0 var(--e2);white-space:nowrap}
-.saisie label{flex:1;min-width:104px;display:flex;align-items:center;gap:var(--e2);min-height:44px;padding:0 var(--e3);border:1px solid var(--t3);border-radius:10px;font-size:var(--f2);color:var(--t2)}
-.saisie label:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.saisie input{flex:1;min-width:0;width:100%;border:0;background:none;text-align:right;font-size:var(--f4);color:var(--encre);outline:0;-moz-appearance:textfield;appearance:textfield}
-.saisie input::-webkit-inner-spin-button{-webkit-appearance:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--e4) var(--e2) var(--e3)}
 .stats div{text-align:center}
 .stats b{display:block;font-size:var(--f6);font-weight:700;letter-spacing:-.02em}
@@ -465,24 +453,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   <header class="tete"><div class="tt"><h1 tabindex="-1">Suivi</h1><p id="su-sous"></p></div></header>
   <div class="pans">
     <div>
-      <div class="h2" style="margin-top:0"><h2>Vélo cette semaine</h2><span id="su-macro"></span></div>
-      <div class="grp">
-        <div class="velo">
-          <svg width="72" height="72" viewBox="0 0 76 76" aria-hidden="true">
-            <circle cx="38" cy="38" r="32" fill="none" stroke="var(--creux)" stroke-width="8"/>
-            <circle id="su-anneau" cx="38" cy="38" r="32" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"
-              stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 38 38)"/>
-          </svg>
-          <div><div class="v num" id="su-fait">0 h</div><p id="su-note"></p></div>
-        </div>
-        <div class="saisie">
-          <button class="btn" data-a="velo" data-d="-0.5" aria-label="Retirer 30 minutes">−30 min</button>
-          <button class="btn" data-a="velo" data-d="0.5" aria-label="Ajouter 30 minutes">+30 min</button>
-          <button class="btn" data-a="velo" data-d="1" aria-label="Ajouter 1 heure">+1 h</button>
-          <label>Total<input type="number" id="su-saisie" class="num" step="0.25" min="0" inputmode="decimal" placeholder="0" aria-label="Heures de vélo faites cette semaine"><span aria-hidden="true">h</span></label>
-        </div>
-      </div>
-      <div class="h2"><h2>Plancher</h2><span id="pr-tend"></span></div>
+      <div class="h2" style="margin-top:0"><h2>Plancher</h2><span id="pr-tend"></span></div>
       <div class="grp">
         <div class="stats num">
           <div><b id="pr-7">0 %</b><span>7 jours</span></div>
@@ -566,6 +537,9 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 /* Cap 27. Un seul fichier, aucune dépendance : l’app doit s’ouvrir hors ligne.
    État local : localStorage « cap27 » = { coches:{'AAAA-MM-JJ|id':1}, velo:{lundi:heures}, verse:{clé:1},
    pieces:{'dossier|pièce':1}, reserve:{clé:1} }. Format inchangé depuis les versions précédentes.
+   Depuis le 13/12/2026 le plancher tient en deux pastilles, Traitement et Extinction : plus de vélo,
+   plus de maths. Les anciennes données (table « velo », coches « …|maths » et « …|bouger ») restent
+   stockées telles quelles et repartent dans les exports ; elles ne sont simplement plus affichées ni comptées.
    Les prises du traitement se cochent une à une sous 'AAAA-MM-JJ|traitement#n' ; 'AAAA-MM-JJ|traitement'
    reste la coche du plancher (toutes les prises faites).
    Les préférences d’affichage vivent à part, sous « cap27-ui », pour ne jamais toucher aux coches.
@@ -648,7 +622,7 @@ function titre(raw, creneau){
 }
 
 /* ── catégories : une teinte, pas un émoji ── */
-var CAT = {usine:'Usine', fac:'Fac', ecole:'Écoles', train:'Train', velo:'Vélo et sport', sante:'Santé', argent:'Argent',
+var CAT = {usine:'Usine', fac:'Fac', ecole:'Écoles', train:'Train', velo:'Sport', sante:'Santé', argent:'Argent',
   repas:'Repas', sommeil:'Sommeil', etude:'Étude', foi:'Religion', permis:'Permis', studio:'Studio', voyage:'Voyage', autre:'Divers'};
 var EMO = [['usine','🏭 🔵 🟠'], ['train','🚄 🚈 🚆 🚶'], ['velo','🚲 🚴 🏁 🎯 🏆 💪 🏊 🎾'], ['sante','💊 🩺 🧠 🩶'],
   ['argent','💸 💶 🏦 💰'], ['repas','🍽 🍳 🍎 ☕ 🥪 🍱 🍌 🍵 👨‍🍳'], ['sommeil','🌅 🛌 😴 🛋 📵'], ['etude','📐 📕 📚'],
@@ -692,8 +666,6 @@ function bascule(table, cle){ if (E[table][cle]) delete E[table][cle]; else E[ta
 /* ── le socle ── */
 var SOCLE = [
   {id:'traitement', lab:'Traitement', sous:'Toutes les prises du jour', plancher:true, c:'sante'},
-  {id:'maths', lab:'Maths', sous:'25 min, ou un exercice', plancher:true, c:'etude'},
-  {id:'bouger', lab:'Bouger', sous:'Même une heure facile', plancher:true, c:'velo'},
   {id:'extinction', lab:'Extinction', sous:'Écrans coupés avant', plancher:true, c:'sommeil'},
   {id:'arabe', lab:'Arabe', sous:'30 min, ou dix mots', c:'foi'},
   {id:'coran', lab:'Coran', sous:'20 min, ou trois versets', c:'foi'},
@@ -702,11 +674,9 @@ var SOCLE = [
 var PLANCHER = SOCLE.filter(function(s){ return s.plancher; });
 function estPrise(raw){ return raw.indexOf('💊') >= 0 && !/pas de prise/i.test(raw); }
 function lien(raw){
-  if (debute(raw, '📐')) return 'maths';
   if (debute(raw, '🕌')) return 'arabe';
   if (debute(raw, '📖')) return 'coran';
   if (debute(raw, '📕')) return 'lecture';
-  if (debute(raw, '🚴')) return 'bouger';
   if (debute(raw, '🌙') && /extinction/i.test(raw)) return 'extinction';
   return null;
 }
@@ -797,15 +767,7 @@ function typeSemaine(s){
   if (s.type === 'USINE') return 'Usine' + ({J: ', journée', M: ', matin', A: ', après-midi'}[s.poste] || '');
   return s.type === 'FAC' ? 'Fac' : s.type === 'LIBRE' ? 'Libre' : maj(String(s.type || '').toLowerCase());
 }
-function bloc(s){ return s && s.macrocycle ? s.macrocycle.replace(/ — /g, ', ') : ''; }
 function catSemaine(s){ return s.type === 'USINE' ? 'usine' : s.type === 'FAC' ? 'fac' : 'autre'; }
-function heuresPosees(lundi){
-  var h = 0;
-  for (var i = 0; i < 7; i++) (D.jours[plus(lundi, i)] || []).forEach(function(c){
-    if (/vélo|sortie longue|récupération active/i.test(c.titre)) h += (mnt(c.fin) - mnt(c.debut)) / 60;
-  });
-  return h;
-}
 
 /* ── lignes ── */
 function det(p, o){ DETN[p] = (DETN[p] || 0) + 1; var i = p + DETN[p]; DET[i] = o; return i; }
@@ -868,7 +830,7 @@ function joursHTML(lundi, max, sel){
     evsJournee(k).forEach(function(e){ li.push({h: '', t: titre(e.titre, false).t, c: cat(e.titre, true)}); });
     elements(k).forEach(function(o){
       if (debute(o.raw, '🚲') || debute(o.raw, '🚶') || debute(o.raw, '🚈')) return;
-      if (o.ev || o.couche === 'dur' || /vélo|sortie longue|libre|sourcéane/i.test(o.raw))
+      if (o.ev || o.couche === 'dur' || /libre|sourcéane/i.test(o.raw))
         li.push({h: o.debut, t: titre(o.raw, !o.ev).t, c: cat(o.raw, o.ev)});
     });
     h += '<button class="jr' + (k === AUJ ? ' auj' : '') + (k === sel ? ' sel' : '') + '" data-a="jour" data-k="' + k + '"' + (k === sel ? ' aria-current="date"' : '') + '>' +
@@ -905,7 +867,7 @@ function aVenir(n){
 function rJour(){
   var k = JOUR, auj = k === AUJ, sem = semaineDe(k), els = elements(k), min = auj ? minutes() : null, h, t;
   $('j-date').textContent = maj(jourLong(k)) + (Math.abs(ecart(k)) > 300 ? ' ' + dt(k).getFullYear() : '');
-  $('j-sous').textContent = [auj ? '' : maj(dansJ(ecart(k))), typeSemaine(sem), bloc(sem)].filter(Boolean).join(' · ');
+  $('j-sous').textContent = [auj ? '' : maj(dansJ(ecart(k))), typeSemaine(sem)].filter(Boolean).join(' · ');
   $('j-retour').hidden = auj;
   COUR = null;
 
@@ -1061,14 +1023,13 @@ function rAgenda(){
   }
   if (!s){ $('se-jours').innerHTML = '<div class="vide">Aucune semaine au calendrier.</div>'; return; }
   $('ag-titre').textContent = 'Semaine du ' + dateCourte(s.lundi);
-  $('ag-sous').textContent = [typeSemaine(s), bloc(s), 'vélo ' + fh(heuresPosees(s.lundi)) + ' h posées' + (s.velo_cible_h ? ' sur ' + fh(s.velo_cible_h) + ' h' : '')].filter(Boolean).join(' · ');
+  $('ag-sous').textContent = typeSemaine(s);
   $('se-jours').innerHTML = joursHTML(s.lundi, 6, null);
   $('se-avenir').innerHTML = aVenir(8);
 }
 var THEMES = [
   {nom:'Permis', c:'permis', re:/permis|code|conduite|lubek|neph/i},
   {nom:'Écoles d’ingénieur', c:'ecole', re:/école|ecole|jpo|dossier|oraux|concours|candidat|ensta|sigma/i},
-  {nom:'Vélo', c:'velo', re:/course|championnat|voironnais|casa|berry|licence|pco|gp /i},
   {nom:'Studio', c:'studio', re:/studio/i},
   {nom:'Argent', c:'argent', re:/virement|papa|rembours|immobilier|orthodont|souleyman|prime/i}
 ];
@@ -1082,33 +1043,27 @@ function rAnnee(){
       '<span class="barre"><i style="width:' + Math.round(faits / evs.length * 100) + '%"></i></span></span>' +
       '<span class="dr num">' + faits + ' sur ' + evs.length + '</span>' + CHEV + '</button>';
   }).join('') || '<div class="vide">Aucun jalon au calendrier.</div>';
-  var macro, h = '', ouvert = false, cour = lundiDe(AUJ);
+  /* les semaines, mois par mois */
+  var mois, h = '', ouvert = false, cour = lundiDe(AUJ);
   D.semaines.forEach(function(s, i){
-    if (s.macrocycle !== macro || !ouvert){
+    var d = dt(s.lundi), m = d.getFullYear() + '-' + d.getMonth();
+    if (m !== mois){
       if (ouvert) h += '</div></div>';
-      macro = s.macrocycle; ouvert = true;
-      h += '<div><div class="h2"><h2>' + esc(bloc(s) || 'Hors bloc') + '</h2></div><div class="grp">';
+      mois = m; ouvert = true;
+      h += '<div><div class="h2"><h2>' + esc(maj(MOIS[d.getMonth()]) + ' ' + d.getFullYear()) + '</h2></div><div class="grp">';
     }
     var ici = s.lundi === cour;
     h += '<button class="lg" data-a="versem" data-i="' + i + '" data-c="' + catSemaine(s) + '"' + (ici ? ' aria-current="date"' : '') + '><span class="quand court num"' +
       (ici ? ' style="color:var(--accent);font-weight:600"' : '') + '>' + dateCourte(s.lundi) + '</span><span class="pt"></span>' +
       '<span class="tx"><b' + (ici ? ' style="font-weight:700"' : '') + '>' + esc(typeSemaine(s)) + '</b></span>' +
-      '<span class="dr num">' + (s.velo_cible_h ? fh(s.velo_cible_h) + ' h' : '') + '</span>' + CHEV + '</button>';
+      CHEV + '</button>';
   });
   $('an-sem').innerHTML = h + (ouvert ? '</div></div>' : '');
 }
 
 /* ══ Suivi ══ */
 function rSuivi(){
-  var lundi = lundiDe(AUJ), sem = semaineDe(AUJ), cible = sem ? +sem.velo_cible_h || 0 : 0, fait = +(E.velo[lundi] || 0);
-  var pc = cible ? Math.min(100, Math.round(fait / cible * 100)) : (fait ? 100 : 0);
-  $('su-sous').textContent = 'Semaine du ' + dateCourte(lundi);
-  $('su-macro').textContent = bloc(sem);
-  $('su-fait').innerHTML = fh(fait) + ' h' + (cible ? ' <small>sur ' + fh(cible) + ' h</small>' : '');
-  $('su-anneau').setAttribute('stroke-dashoffset', 201 - 201 * pc / 100);
-  if (document.activeElement !== $('su-saisie')) $('su-saisie').value = fait || '';
-  $('su-note').textContent = !cible ? 'Pas de cible cette semaine.'
-    : (fait >= cible ? 'Cible atteinte.' : 'Reste ' + fh(cible - fait) + ' h. ' + fh(heuresPosees(lundi)) + ' h posées au calendrier.');
+  $('su-sous').textContent = 'Semaine du ' + dateCourte(lundiDe(AUJ));
 
   function taux(n){ var f = 0, t = 0; for (var i = 1; i <= n; i++){ var p = plancher(plus(AUJ, -i)); f += p.faits; t += p.total; } return t ? Math.round(f / t * 100) : 0; }
   var t7 = taux(7), t30 = taux(30), e = t7 - t30, fr = '', i, pleins = 0;
@@ -1345,7 +1300,7 @@ function fDossier(c){
 
 /* ══ Réglages ══ */
 var PLANCHES = [['a-imprimer/cap27_calendrier_mural.pdf', 'Calendrier mural, A3'], ['a-imprimer/cap27_synthese.png', 'Synthèse'], ['a-imprimer/cap27_annee.png', 'Année'],
-  ['a-imprimer/cap27_ecoles.png', 'Écoles'], ['a-imprimer/cap27_velo.png', 'Vélo'], ['a-imprimer/cap27_maths.png', 'Maths'], ['a-imprimer/cap27_permis.png', 'Permis'],
+  ['a-imprimer/cap27_ecoles.png', 'Écoles'], ['a-imprimer/cap27_permis.png', 'Permis'],
   ['a-imprimer/cap27_studio.png', 'Studio'], ['a-imprimer/cap27_destinations.png', 'Destinations']];
 var VOYAGES = [['montpellier', 'Montpellier'], ['bordeaux', 'Bordeaux'], ['limoges', 'Limoges'], ['lorient', 'Lorient'], ['marseille', 'Marseille'], ['n-mes', 'Nîmes'],
   ['ski', 'Ski'], ['semaine-au-ski', 'Semaine au ski'], ['semaine-du-7', 'Semaine du 7'], ['tour-de-la-casa', 'Tour de la Casa'],
@@ -1375,7 +1330,7 @@ function rPlus(){
   $('pl-alertes').innerHTML = (al.avenir.slice(0, 3).map(ligneAlerte).join('') || '<div class="vide">Rien à arbitrer.</div>') +
     (tot > Math.min(3, al.avenir.length) ? '<button class="lg plus-l" data-a="alertes">Voir les ' + tot + ' alertes</button>' : '');
   var web = /^https?:$/.test(location.protocol), base = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, ''), wc = base.replace(/^https?:/, 'webcal:');
-  $('pl-abos').innerHTML = [['evenements.ics', 'Événements', 'Rendez-vous, courses, jalons'], ['rythme.ics', 'Rythme', 'La grille heure par heure']].map(function(c){
+  $('pl-abos').innerHTML = [['evenements.ics', 'Événements', 'Rendez-vous, écoles, jalons'], ['rythme.ics', 'Rythme', 'La grille heure par heure']].map(function(c){
     return '<a class="lg" href="' + esc((web ? wc : '') + c[0]) + '"><span class="tx"><b>' + c[1] + '</b><span>' + c[2] + '</span></span><span class="dr" style="color:var(--accent);font-weight:500">S’abonner</span></a>';
   }).join('');
   $('pl-planches').innerHTML = LARGE.matches
@@ -1383,7 +1338,8 @@ function rPlus(){
     : '<div class="grp">' + PLANCHES.map(plancheLigne).join('') + (PLV ? VOYAGES.map(plancheLigne).join('')
         : '<button class="lg plus-l" data-a="voyages">Voir les ' + VOYAGES.length + ' plans de voyage</button>') + '</div>';
   $('pl-clavier').setAttribute('aria-checked', UI.clavier);
-  var n = Object.keys(E.coches).filter(function(k){ return k.indexOf('#') < 0; }).length;
+  var suivis = {}; SOCLE.forEach(function(s){ suivis[s.id] = 1; });   /* les anciennes coches maths et vélo ne comptent plus */
+  var n = Object.keys(E.coches).filter(function(k){ return k.indexOf('#') < 0 && suivis[k.split('|')[1]]; }).length;
   $('pl-etat').textContent = (n ? n + (n > 1 ? ' coches enregistrées' : ' coche enregistrée') : 'Rien d’enregistré') +
     ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') + '. Exporte avant de changer de téléphone.';
   var installee = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
@@ -1522,7 +1478,7 @@ function rFeuille(){
   else if (F.t === 'export'){
     $('f-titre').textContent = 'Exporter';
     $('f-sous').textContent = 'Un fichier à garder pour toi';
-    h = '<div class="grp">' + [['tout', 'Suivi et textes', 'Coches, vélo, pièces déposées et tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier'],
+    h = '<div class="grp">' + [['tout', 'Suivi et textes', 'Coches, pièces déposées et tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier'],
       ['textes', 'Textes seuls', 'Pour les passer du PC à l’iPhone sans toucher aux coches'],
       ['suivi', 'Suivi seul', 'Comme avant, sans tes textes']].map(function(x){
         return '<button class="lg" data-a="exporter-v" data-v="' + x[0] + '"><span class="tx"><b>' + x[1] + '</b><span>' + esc(x[2]) + '</span></span>' + CHEV + '</button>'; }).join('') + '</div>' +
@@ -1622,7 +1578,6 @@ var ACTIONS = {
   'exporter-v': function(b){ exporterVers(b.dataset.v); fermer(); },
   verse: function(b){ bascule('verse', b.dataset.c2); rendre(); },
   reserve: function(b){ bascule('reserve', b.dataset.c2); rendre(); },
-  velo: function(b){ var l = lundiDe(AUJ); E.velo[l] = Math.max(0, (+E.velo[l] || 0) + (+b.dataset.d)); noter(); rSuivi(); },
   aller: function(b){
     var v = b.dataset.v;
     if (v.indexOf('jour:') === 0) allerJour(v.slice(5)); else if (v === 'alertes') ouvrir({t: 'alertes'});
@@ -1662,7 +1617,7 @@ var ACTIONS = {
     i.click();
   },
   effacer: function(){
-    if (!confirm('Effacer tes coches et tes heures de vélo sur cet appareil ? C’est définitif. Tes textes à copier sont conservés.')) return;
+    if (!confirm('Effacer tes coches sur cet appareil ? C’est définitif. Tes textes à copier sont conservés.')) return;
     E = normaliser({}); noter(); rendre();
   },
   installer: function(){ if (invite){ invite.prompt(); invite = null; $('pl-inst').hidden = true; } }
@@ -1689,10 +1644,6 @@ document.addEventListener('keydown', function(ev){
 });
 document.addEventListener('input', function(ev){
   if (F && F.t === 'texte' && ev.target.closest && ev.target.closest('#f-corps')){ F.sale = true; if (ev.target.id === 'tx-corps') nbCar(); }
-});
-$('su-saisie').addEventListener('change', function(){
-  if (!D) return;
-  E.velo[lundiDe(AUJ)] = Math.max(0, parseFloat(String(this.value).replace(',', '.')) || 0); noter(); rSuivi();
 });
 /* une planche absente du site disparaît de la grille au lieu de laisser un cadre vide */
 document.addEventListener('error', function(ev){
