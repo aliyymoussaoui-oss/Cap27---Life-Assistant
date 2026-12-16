@@ -1239,7 +1239,7 @@ function prochaineEtape(c){
   var s = suiviDe(cleDossier(c)), p = s.perso.filter(function(x){ return !x.fait; })[0], e = ETAPES.filter(function(x){ return !s.faits[x[0]]; })[0];
   return p ? p.titre : e ? e[1] : '';
 }
-function virements(){ return (D.evenements || []).filter(function(ev){ return ev && ev.titre && /virement|orthodont/i.test(ev.titre); }); }
+function virements(){ return (D.evenements || []).filter(function(ev){ return ev && ev.titre && /virement|orthodont/i.test(ev.titre) && !/—\s*versé|rien de versé/i.test(ev.titre); }); }
 /* tout ce qui demande un geste, dans un ordre fixe : rendez-vous du jour, train, échéances de candidature,
    étapes de dossier, portes ouvertes, réservations, virements, congés à poser, alertes */
 function aFaire(min){
