@@ -48,6 +48,7 @@
 [data-c=fac]{--h:158} [data-c=foi]{--h:188} [data-c=voyage]{--h:210} [data-c=train]{--h:232}
 [data-c=etude]{--h:255} [data-c=usine]{--h:282} [data-c=ecole]{--h:312} [data-c=studio]{--h:352}
 [data-c=permis]{--h:250; --k:.05} [data-c=sommeil],[data-c=autre]{--k:.012}
+[data-c=icloud]{--h:110; --k:.17} [data-c=perso]{--h:40; --k:.16}
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
@@ -495,6 +496,10 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
     <div class="sem-c"><div class="grp sem" id="se-jours"></div></div>
     <div class="h2"><h2>À venir</h2></div>
     <div class="grp" id="se-avenir"></div>
+    <div class="h2"><h2>Mes événements</h2><span id="se-mes-n"></span></div>
+    <button class="btn plein large" data-a="mev-neuf">Ajouter un événement</button>
+    <div class="grp" id="se-mes" style="margin-top:var(--e3)"></div>
+    <p class="pied" id="se-synchro"></p>
   </div>
   <div id="ag-annee" hidden>
     <div class="an-filtres" id="an-filtres" role="group" aria-label="Filtrer les dates"></div>
@@ -564,6 +569,8 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   <div class="h2"><h2>Calendriers</h2></div>
   <div class="grp" id="pl-abos"></div>
   <p class="pied">Sur iPhone : Réglages, Calendrier, Comptes, Ajouter un abonnement.</p>
+  <div class="grp" id="pl-synchro" style="margin-top:var(--e3)"></div>
+  <p class="pied">Crée tes événements dans le calendrier iCloud partagé (ou avec « Ajouter un événement » dans Agenda) : ils remontent dans Cap 27 en moins d’une heure. Dans Réglages iPhone › Calendrier › Comptes › Calendriers avec abonnement › Cap 27 : récupération toutes les 15 min.</p>
 
   <div class="h2"><h2>Planches</h2><span>à imprimer</span></div>
   <div id="pl-planches"></div>
@@ -694,13 +701,15 @@ function titre(raw, creneau){
 
 /* ── catégories : une teinte, pas un émoji ── */
 var CAT = {usine:'Usine', fac:'Fac', ecole:'Écoles', train:'Train', velo:'Sport', sante:'Santé', argent:'Argent',
-  repas:'Repas', sommeil:'Sommeil', etude:'Étude', foi:'Religion', permis:'Permis', studio:'Studio', voyage:'Voyage', autre:'Divers'};
+  repas:'Repas', sommeil:'Sommeil', etude:'Étude', foi:'Religion', permis:'Permis', studio:'Studio', voyage:'Voyage', autre:'Divers',
+  icloud:'Calendrier iCloud', perso:'Ajouté dans l’app'};
 var EMO = [['usine','🏭 🔵 🟠'], ['train','🚄 🚈 🚆 🚶'], ['velo','🚲 🚴 🏁 🎯 🏆 💪 🏊 🎾'], ['sante','💊 🩺 🧠 🩶'],
   ['argent','💸 💶 🏦 💰'], ['repas','🍽 🍳 🍎 ☕ 🥪 🍱 🍌 🍵 👨‍🍳'], ['sommeil','🌅 🛌 😴 🛋 📵'], ['etude','📐 📕 📚'],
   ['foi','🕌 📖'], ['permis','🚗 🚙'], ['studio','🎛'], ['voyage','⛷ 🌴 🏖 🍇 🏛 🏡 ⚓ 🇧🇷 🇹🇳 🤝 👨‍👩‍👧 ⚪ 🎿'],
   ['fac','🟢 🎁'], ['ecole','🔍 📋 ⏱ 📁 📝']].map(function(x){ return [x[0], x[1].split(' ')]; });
 function debute(raw, e){ return raw.lastIndexOf(e, 0) === 0; }
-function cat(raw, ev){
+function cat(raw, ev, src){
+  if (src) return src === 'icloud' ? 'icloud' : 'perso';
   raw = String(raw || '');
   if (debute(raw, '🎓')) return (!ev || /IUT|soutenance|FIN DE BLOC|SEMAINE DU/i.test(raw)) ? 'fac' : 'ecole';
   if (debute(raw, '🌙')) return ev ? 'foi' : (/sohour|iftar/i.test(raw) ? 'repas' : 'sommeil');
@@ -794,6 +803,12 @@ function preparer(){
     var fin = (e.jusqua && e.jusqua > e.date) ? e.jusqua : e.date, k = e.date, n = 0;
     while (k <= fin && n < 120){ (EVJ[k] = EVJ[k] || []).push(e); k = plus(k, 1); n++; }
   });
+  synchroniserMes();
+  fusionEvenements(MES, icloudEvs(), (D.icloud && D.icloud.vu_le) || null).forEach(function(f){
+    var e = {date: f.date, titre: f.titre, debut: f.journee ? null : f.debut, fin: f.journee ? null : f.fin, jusqua: f.jusqua || null,
+      src: f.src, etat: f.etat, id: f.id}, k = e.date, fin = (e.jusqua && e.jusqua > e.date) ? e.jusqua : e.date, n = 0;
+    while (k <= fin && n < 60){ (EVJ[k] = EVJ[k] || []).push(e); k = plus(k, 1); n++; }
+  });
   SEM = semaineCourante();
 }
 function evsJournee(k){ return (EVJ[k] || []).filter(function(e){ return !e.debut || e.date !== k; }); }
@@ -805,7 +820,7 @@ function elements(k){
     l.push(o);
   });
   (EVJ[k] || []).forEach(function(e){
-    if (e.debut && e.date === k) l.push({debut: e.debut, fin: e.fin || e.debut, raw: e.titre, note: e.note || '', couche: 'evenement', ev: true, id: null});
+    if (e.debut && e.date === k) l.push({debut: e.debut, fin: e.fin || e.debut, raw: e.titre, note: e.note || '', couche: 'evenement', ev: true, id: null, src: e.src, e: e});
   });
   return l.map(function(o, i){ return [o, i]; }).sort(function(a, b){
     return a[0].debut < b[0].debut ? -1 : a[0].debut > b[0].debut ? 1 : a[1] - b[1]; }).map(function(x){ return x[0]; });
@@ -844,18 +859,19 @@ function catSemaine(s){ return s.type === 'USINE' ? 'usine' : s.type === 'FAC' ?
 function det(p, o){ DETN[p] = (DETN[p] || 0) + 1; var i = p + DETN[p]; DET[i] = o; return i; }
 function ligne(o, k, p, min, tete){
   var t = titre(o.raw, !o.ev), coch = !!o.id && k <= AUJ, f = coch && estFait(k, o), cls = 'cr' + (f ? ' fait' : '');
+  if (o.src) t.s = [t.s, etiquetteMev(o.e)].filter(Boolean).join(' · ');
   if (min != null){ if (finM(o) <= min) cls += ' passe'; else if (o === COUR) cls += ' encours'; }
   var corps = '<span class="hh num"><b>' + esc(o.debut) + '</b>' + (o.fin && o.fin !== o.debut ? '<i>' + esc(o.fin) + '</i>' : '') + '</span>' +
     '<span class="mk">' + (coch ? ROND : '<span class="pt"></span>') + '</span>' +
     '<span class="tx"><b>' + esc(t.t) + '</b>' + (t.s ? '<span>' + esc(t.s) + '</span>' : '') + '</span>' +
     (tete ? '<span class="du num">' + duree(finM(o) - mnt(o.debut)) + '</span>' : '');
-  var d = o.note ? det(p, {o: o, k: k}) : '', m;
+  var d = (o.note || o.src) ? det(p, {o: o, k: k}) : '', m;
   if (coch) m = '<button class="cr-m" data-a="coche" data-k="' + k + '" data-id="' + o.id + '"' + (o.n ? ' data-n="' + o.n + '"' : '') +
       ' aria-pressed="' + f + '">' + corps + '</button>' +
       (d ? '<button class="info" data-a="detail" data-i="' + d + '" aria-label="Détail : ' + esc(t.t) + '">' + INFO + '</button>' : '');
   else if (d) m = '<button class="cr-m" data-a="detail" data-i="' + d + '">' + corps + CHEV + '</button>';
   else m = '<div class="cr-m">' + corps + '</div>';
-  return '<div class="' + cls + '" data-c="' + cat(o.raw, o.ev) + '">' + m + '</div>';
+  return '<div class="' + cls + '" data-c="' + cat(o.raw, o.ev, o.src) + '">' + m + '</div>';
 }
 /* la ligne de temps d’un jour ; min = minutes écoulées si c’est aujourd’hui, sinon null */
 function ligneDeTemps(k, els, min, p){
@@ -875,7 +891,7 @@ function ligneDeTemps(k, els, min, p){
     /* un vrai trou dans la journée se voit : une heure ou plus sans rien de posé */
     if (x && bout != null && mnt(n.o.debut) - bout >= 60) h += '<div class="trou num">' + duree(mnt(n.o.debut) - bout) + ' sans créneau</div>';
     if (x) bout = Math.max(bout || 0, finM(n.o));
-    if (x && n.enf.length) h += '<div class="bloc" data-c="' + cat(n.o.raw, n.o.ev) + '">' + x + '</div>'; else h += x;
+    if (x && n.enf.length) h += '<div class="bloc" data-c="' + cat(n.o.raw, n.o.ev, n.o.src) + '">' + x + '</div>'; else h += x;
   });
   if (np && !PASSE) h = '<button class="lg plus-l" data-a="passe">' + (np > 1 ? 'Voir les ' + np + ' créneaux passés' : 'Voir le créneau passé') + '</button>' + h;
   if (np && PASSE) h += '<button class="lg plus-l" data-a="passe">Masquer les créneaux passés</button>';
@@ -884,7 +900,13 @@ function ligneDeTemps(k, els, min, p){
 function ligneJournee(e){
   var t = titre(e.titre, false), s = t.s;
   if (e.jusqua && e.jusqua > e.date) s = (s ? s + '. ' : '') + 'Du ' + dateCourte(e.date) + ' au ' + dateCourte(e.jusqua);
-  return '<div class="lg" data-c="' + cat(e.titre, true) + '"><span class="pt"></span><span class="tx"><b>' + esc(t.t) + '</b>' +
+  if (e.src){
+    s = [s, etiquetteMev(e)].filter(Boolean).join(' · ');
+    var i = det('ej', {o: {debut: '', fin: '', raw: e.titre, note: '', ev: true, src: e.src, e: e}, k: e.date});
+    return '<button class="lg" data-c="' + cat(e.titre, true, e.src) + '" data-a="detail" data-i="' + i + '"><span class="pt"></span><span class="tx"><b>' + esc(t.t) + '</b>' +
+      (s ? '<span>' + esc(s) + '</span>' : '') + '</span>' + CHEV + '</button>';
+  }
+  return '<div class="lg" data-c="' + cat(e.titre, true, e.src) + '"><span class="pt"></span><span class="tx"><b>' + esc(t.t) + '</b>' +
     (s ? '<span>' + esc(s) + '</span>' : '') + '</span></div>';
 }
 function ligneCoche(s, k){
@@ -898,11 +920,11 @@ function joursHTML(lundi, max, sel){
   var h = '';
   for (var i = 0; i < 7; i++){
     var k = plus(lundi, i), d = dt(k), li = [], p = plancher(k);
-    evsJournee(k).forEach(function(e){ li.push({h: '', t: titre(e.titre, false).t, c: cat(e.titre, true)}); });
+    evsJournee(k).forEach(function(e){ li.push({h: '', t: titre(e.titre, false).t, c: cat(e.titre, true, e.src)}); });
     elements(k).forEach(function(o){
       if (debute(o.raw, '🚲') || debute(o.raw, '🚶') || debute(o.raw, '🚈')) return;
       if (o.ev || o.couche === 'dur' || /libre|sourcéane/i.test(o.raw))
-        li.push({h: o.debut, t: titre(o.raw, !o.ev).t, c: cat(o.raw, o.ev)});
+        li.push({h: o.debut, t: titre(o.raw, !o.ev).t, c: cat(o.raw, o.ev, o.src)});
     });
     h += '<button class="jr' + (k === AUJ ? ' auj' : '') + (k === sel ? ' sel' : '') + '" data-a="jour" data-k="' + k + '"' + (k === sel ? ' aria-current="date"' : '') + '>' +
       '<span class="jd num"><span>' + COURTS[d.getDay()] + '</span><b>' + d.getDate() + '</b></span><span class="ji">' +
@@ -928,7 +950,7 @@ function aVenir(n){
   });
   return l.map(function(e){
     var t = titre(e.titre, false);
-    return '<button class="lg" data-a="jour" data-k="' + e.date + '" data-c="' + cat(e.titre, true) + '"><span class="quand num">' + esc(jourCourt(e.date)) +
+    return '<button class="lg" data-a="jour" data-k="' + e.date + '" data-c="' + cat(e.titre, true, e.src) + '"><span class="quand num">' + esc(jourCourt(e.date)) +
       '</span><span class="pt"></span><span class="tx"><b>' + esc(t.t) + '</b>' + (t.s ? '<span>' + esc(t.s) + '</span>' : '') + '</span>' +
       '<span class="dr num">J-' + ecart(e.date) + '</span></button>';
   }).join('') || '<div class="vide">Plus aucun jalon au calendrier.</div>';
@@ -967,7 +989,7 @@ function rJour(){
     }
     var suite = apres.slice(0, 2);
     h += suite.length ? '<ul class="now-n">' + suite.map(function(o){
-      return '<li data-c="' + cat(o.raw, o.ev) + '"><span class="h num">' + esc(o.debut) + '</span><span class="pt"></span>' +
+      return '<li data-c="' + cat(o.raw, o.ev, o.src) + '"><span class="h num">' + esc(o.debut) + '</span><span class="pt"></span>' +
         '<span class="t">' + esc(titre(o.raw, !o.ev).t) + '</span><span class="d num">dans ' + duree(mnt(o.debut) - min) + '</span></li>'; }).join('') + '</ul>'
       : '<div class="now-fin"></div>';
     $('j-now').innerHTML = '<div class="now" data-c="' + c + '">' + h + '</div>';
@@ -1098,6 +1120,7 @@ function rAgenda(){
   $('ag-sous').textContent = typeSemaine(s);
   $('se-jours').innerHTML = joursHTML(s.lundi, 6, null);
   $('se-avenir').innerHTML = aVenir(8);
+  rMes();
 }
 var THEMES = [
   {nom:'Permis', c:'permis', re:/permis|code|conduite|lubek|neph/i},
@@ -1135,7 +1158,7 @@ function rAnnee(){
 
 /* ══ Année : la grille du calendrier universitaire, et les congés ══
    D.annuel et D.conges viennent de moteur/annuel.py : le même calcul que l’image A3 à imprimer. */
-var FAMILLES = [['candidatures', 'Candidatures'], ['salons', 'Portes ouvertes et salons'], ['alternance', 'Alternance et congés']];
+var FAMILLES = [['candidatures', 'Candidatures'], ['salons', 'Portes ouvertes et salons'], ['alternance', 'Alternance et congés'], ['perso', 'iCloud et mes événements']];
 var NOMS_MOIS = ['Septembre', 'Octobre', 'Novembre', 'Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août'];
 var JL = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 var ANJ = {};
@@ -1159,7 +1182,7 @@ function caseAn(j){
     (j.d === AUJ ? ' aria-current="date"' : '') + ' aria-label="' + esc(maj(jourLong(j.d)) + ' : ' + (f.libelle || '') + (j.e ? ', ' + j.e : '') +
       (vis.length ? ', ' + vis.length + (vis.length > 1 ? ' dates' : ' date') : '')) + '">' +
     '<span class="an-j">' + JL[d.getDay()] + ' ' + d.getDate() + '</span><span class="an-z">' + (j.e ? '<i class="an-e">' + esc(j.e) + '</i>' : '') +
-    (vis.length ? '<span class="an-b">' + vis.map(ligneAn).join('') + '</span>' : '') + '</span></button>';
+    (vis.length || mesDuJour(j.d).length ? '<span class="an-b">' + vis.map(ligneAn).join('') + mesDuJour(j.d).map(ligneAnMev).join('') + '</span>' : '') + '</span></button>';
 }
 function rGrille(){
   var a = D.annuel;
@@ -1216,6 +1239,10 @@ function fJourAn(k){
     return l;
   }).join('') + '</div>';
   else h += '<div class="grp" style="margin-top:var(--e3)"><div class="vide">Aucune date' + (cach ? ' affichée : ' + cach + ' masquée' + (cach > 1 ? 's' : '') + ' par les filtres' : ' ce jour-là') + '.</div></div>';
+  var mj = mesDuJour(k);
+  if (mj.length) h += '<div class="h2"><h2>iCloud et mes événements</h2><span>' + mj.length + '</span></div><div class="grp">' + mj.map(function(e){
+    return e.debut ? '<div class="lg" data-c="' + cat(e.titre, true, e.src) + '"><span class="quand court num">' + esc(e.debut) + '</span><span class="pt"></span><span class="tx"><b>' + esc(e.titre) + '</b><span>' + esc(etiquetteMev(e)) + '</span></span></div>'
+      : ligneJournee(e); }).join('') + '</div>';
   if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e4)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
   $('f-corps').innerHTML = h;
 }
@@ -1602,6 +1629,192 @@ function rDossiers(){
   $('do-liste').innerHTML = h || '<div class="grp"><div class="vide">Aucun dossier suivi pour l’instant.</div></div>';
   if (DOVUE === 'banque') $('do-sous').textContent = sousBanque();
 }
+/* ══ Mes événements et calendrier iCloud partagé ══
+   Sens Cap 27 → iPhone : l'abonnement aux ICS. Sens iPhone → Cap 27 : le moteur importe le calendrier
+   iCloud partagé (clé « icloud » de cap27.json : titre, date, heures — jamais lieu ni description).
+   Un événement créé ici vit dans localStorage « cap27-mes-evenements » = {v:1, evenements:[…]} avec un UID
+   stable cap27-app-<uuid>@cap27. Le bouton « Ajouter à mon calendrier iPhone » en fait un .ics : Aliyy
+   l'enregistre dans son calendrier iCloud partagé, et à la synchro suivante l'import le ramène. L'app
+   reconnaît alors l'UID (ou, à défaut, titre + date + heure), remplace sa copie et affiche « synchronisé ».
+   Un seul affichage par événement : la fusion dédoublonne. Rien n'est jamais écrit côté serveur. */
+var MES = [];
+function nouvelUid(){
+  var u = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+    var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  return 'cap27-app-' + u.toLowerCase() + '@cap27';
+}
+function plusHeure(h){ var m = Math.min(mnt(h) + 60, 23 * 60 + 59); return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+function heureOk(h){ return typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h); }
+function mevNet(x){
+  if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !/^cap27-app-[0-9a-f-]{8,40}@cap27$/.test(x.id)) return null;
+  if (typeof x.titre !== 'string' || !x.titre.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) return null;
+  var j = x.journee === true || !heureOk(x.debut);
+  return {id: x.id, titre: x.titre.trim().slice(0, 120), date: x.date, journee: j, debut: j ? '' : x.debut,
+    fin: j ? '' : (heureOk(x.fin) && x.fin > x.debut ? x.fin : x.debut), lieu: typeof x.lieu === 'string' ? x.lieu.slice(0, 200) : '',
+    note: typeof x.note === 'string' ? x.note.slice(0, 2000) : '', modifie: isoSur(x.modifie) || '', synchro: isoSur(x.synchro) || ''};
+}
+function chargerMes(){
+  var x; try { x = JSON.parse(localStorage.getItem('cap27-mes-evenements') || '{}'); } catch (e) { x = {}; }
+  MES = x && x.v === 1 && Array.isArray(x.evenements) ? x.evenements.map(mevNet).filter(Boolean) : [];
+}
+function noterMes(){
+  try { localStorage.setItem('cap27-mes-evenements', JSON.stringify({v: 1, evenements: MES})); return true; }
+  catch (e) { alert('Impossible d’enregistrer sur cet appareil (stockage plein ou navigation privée).'); return false; }
+}
+function mevDe(id){ return MES.filter(function(x){ return x.id === id; })[0] || null; }
+function icloudEvs(){
+  var c = D && D.icloud;
+  return c && Array.isArray(c.evenements) ? c.evenements.filter(function(o){
+    return o && typeof o.titre === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date || ''); }) : [];
+}
+/* fusion:debut — fonctions pures, testées par tests/test_moteur.py (node) */
+function cleMev(o){ return String(o.titre || '').trim().toLowerCase() + '|' + o.date + '|' + (o.journee ? '' : (o.debut || '')); }
+function fusionEvenements(locaux, icloud, vuLe){
+  var parUid = {}, parCle = {}, pris = {}, out = [];
+  locaux.forEach(function(l){ parUid[l.id] = l; parCle[cleMev(l)] = l; });
+  icloud.forEach(function(o){
+    var l = (o.uid && parUid[o.uid]) || parCle[cleMev(o)] || null;
+    if (l && pris[l.id]) l = null;              /* une copie locale ne se rattache qu'à une occurrence */
+    if (l) pris[l.id] = 1;
+    out.push({titre: o.titre, date: o.date, jusqua: o.jusqua || null, journee: !!o.journee, debut: o.debut || null, fin: o.fin || null,
+      src: 'icloud', etat: l ? 'synchro' : null, id: l ? l.id : (o.uid || null)});
+  });
+  locaux.forEach(function(l){
+    if (pris[l.id]) return;
+    out.push({titre: l.titre, date: l.date, jusqua: null, journee: l.journee, debut: l.journee ? null : l.debut, fin: l.journee ? null : l.fin,
+      src: 'moi', etat: 'attente', id: l.id, vu: vuLe || null});
+  });
+  return out;
+}
+/* fusion:fin */
+/* l'import iCloud fait foi pour un événement déjà synchronisé : sa copie locale prend sa version ;
+   s'il a disparu d'un import réseau plus récent que la synchro, il a été supprimé dans Calendrier. */
+function synchroniserMes(){
+  var c = D && D.icloud, ic = icloudEvs(), vu = c && c.vu_le, change = false;
+  if (!vu) return;
+  var parUid = {}, parCle = {};
+  ic.forEach(function(o){ if (o.uid) parUid[o.uid] = o; parCle[cleMev(o)] = o; });
+  var debut = D.semaines.length ? D.semaines[0].lundi : '', fin = D.semaines.length ? plus(D.semaines[D.semaines.length - 1].lundi, 6) : '';
+  MES = MES.filter(function(l){
+    var o = parUid[l.id] || parCle[cleMev(l)];
+    if (o){
+      if (l.synchro !== vu || l.titre !== o.titre || l.date !== o.date || l.journee !== !!o.journee || (!o.journee && (l.debut !== o.debut || l.fin !== o.fin))){
+        l.titre = o.titre; l.date = o.date; l.journee = !!o.journee; l.debut = o.journee ? '' : o.debut; l.fin = o.journee ? '' : o.fin;
+        l.synchro = vu; change = true;
+      }
+      return true;
+    }
+    if (l.synchro && c.source === 'reseau' && vu > l.synchro && l.date >= debut && l.date <= fin){ change = true; return false; }
+    return true;
+  });
+  if (change) noterMes();
+}
+function quandSynchro(v){ var t = new Date(v || ''); return isNaN(t) ? '' : jourCourt(iso(t)) + ' à ' + t.getHours() + 'h' + p2(t.getMinutes()); }
+function etiquetteMev(e){
+  if (!e) return '';
+  if (e.src === 'icloud') return e.etat === 'synchro' ? 'iCloud · synchronisé' : 'iCloud';
+  return 'En attente de synchro';
+}
+function mesDuJour(k){ return ANF.perso === false ? [] : (EVJ[k] || []).filter(function(e){ return e.src; }); }
+function ligneAnMev(e){
+  return '<span class="an-l" style="--tc:' + (e.src === 'icloud' ? '#5B8C00' : '#C2410C') + '"><b>' + (e.src === 'icloud' ? 'iCloud' : 'App') + '</b> ' + esc(e.titre) + '</span>';
+}
+function texteSynchro(){
+  var c = D && D.icloud;
+  if (!c || !c.vu_le) return 'Calendrier iCloud pas encore relié : aucune synchro pour l’instant.';
+  return 'Dernière synchro iCloud : ' + quandSynchro(c.vu_le) + (c.source === 'cache' ? ' (dernier import connu)' : '') + '.';
+}
+function infoMev(e){
+  var h = '', l = e.id ? mevDe(e.id) : null;
+  if (e.src === 'icloud'){
+    h += '<div class="grp"><div class="lg"><span class="tx"><b>' + (e.etat === 'synchro' ? 'Synchronisé' : 'Calendrier iCloud partagé') + '</b><span>' +
+      esc((e.etat === 'synchro' ? 'Créé dans l’app, retrouvé dans ton calendrier iCloud. ' : '') + texteSynchro() + ' Pour le modifier ou le supprimer : app Calendrier, puis il suit ici en moins d’une heure.') + '</span></span></div></div>';
+  } else {
+    h += '<div class="grp"><div class="lg"><span class="tx"><b>En attente de synchro</b><span>' + esc(texteSynchro() +
+      ' Ajoute-le à ton calendrier iCloud partagé : il reviendra ici marqué « synchronisé ».') + '</span></span></div></div>';
+    h += '<button class="btn plein large" style="margin-top:var(--e3)" data-a="mev-ics" data-id="' + esc(e.id) + '">Ajouter à mon calendrier iPhone</button>';
+    h += '<div class="rangee" style="margin-top:var(--e3)"><button class="btn" data-a="mev" data-id="' + esc(e.id) + '">Modifier</button></div>';
+  }
+  if (l && (l.lieu || l.note)) h += '<div class="grp" style="margin-top:var(--e3)">' + (l.lieu ? champ('Lieu', esc(l.lieu)) : '') +
+    (l.note ? '<div class="long">' + esc(l.note) + '</div>' : '') + '</div><p class="pied">Lieu et note restent sur cet appareil (et dans le fichier .ics que tu ajoutes) : l’import iCloud ne les reprend pas.</p>';
+  return h;
+}
+function rMes(){
+  var att = MES.filter(function(l){ return !l.synchro; }), syn = MES.length - att.length;
+  var l = MES.slice().sort(function(a, b){ var x = a.date + (a.debut || ''), y = b.date + (b.debut || ''); return x < y ? -1 : x > y ? 1 : 0; })
+    .filter(function(x){ return x.date >= plus(AUJ, -7); });
+  $('se-mes-n').textContent = MES.length ? (att.length ? att.length + ' en attente' : '') + (att.length && syn ? ' · ' : '') + (syn ? syn + ' synchronisé' + (syn > 1 ? 's' : '') : '') : '';
+  $('se-mes').innerHTML = l.map(function(x){
+    var e = {titre: x.titre, date: x.date, src: x.synchro ? 'icloud' : 'moi', etat: x.synchro ? 'synchro' : 'attente', id: x.id, debut: x.journee ? null : x.debut};
+    var i = det('mv', {o: {debut: x.journee ? '' : x.debut, fin: x.journee ? '' : x.fin, raw: x.titre, note: '', ev: true, src: e.src, e: e}, k: x.date});
+    return '<button class="lg" data-c="' + (x.synchro ? 'icloud' : 'perso') + '" data-a="detail" data-i="' + i + '"><span class="quand court num">' + esc(dateCourte(x.date)) + '</span><span class="pt"></span><span class="tx"><b>' + esc(x.titre) +
+      '</b><span>' + esc((x.journee ? 'Journée entière' : hfr(x.debut) + ' à ' + hfr(x.fin)) + ' · ' + (x.synchro ? 'synchronisé' : 'en attente de synchro')) + '</span></span>' + CHEV + '</button>';
+  }).join('') || '<div class="vide">Rien d’ajouté depuis l’app.</div>';
+  $('se-synchro').textContent = texteSynchro() + ' Crée tes événements dans le calendrier iCloud partagé (ou avec ce bouton) : ils remontent dans Cap 27 en moins d’une heure.';
+}
+function fMev(){
+  var x = F.id ? mevDe(F.id) : null, d = F.brouillon || (x ? {titre: x.titre, date: x.date, journee: x.journee ? 'oui' : 'non', debut: x.debut, fin: x.fin, lieu: x.lieu, note: x.note}
+    : {titre: '', date: F.k || AUJ, journee: 'non', debut: '', fin: '', lieu: '', note: ''});
+  F.brouillon = d;
+  $('f-titre').textContent = x ? 'Modifier l’événement' : 'Nouvel événement';
+  $('f-sous').textContent = 'Enregistré sur cet appareil, puis dans ton calendrier iPhone';
+  $('f-corps').innerHTML = '<div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
+    '<label class="chp"><span>Titre</span><input id="mv-titre" type="text" maxlength="120" autocomplete="off" value="' + esc(d.titre) + '"></label>' +
+    '<div class="rangee"><label class="chp" style="flex:1"><span>Date</span><input id="mv-date" type="date" value="' + esc(d.date) + '"></label>' +
+    '<label class="chp" style="flex:1"><span>Journée entière</span><select id="mv-journee"><option value="non"' + (d.journee !== 'oui' ? ' selected' : '') + '>Non</option><option value="oui"' + (d.journee === 'oui' ? ' selected' : '') + '>Oui</option></select></label></div>' +
+    '<div class="rangee" id="mv-heures"' + (d.journee === 'oui' ? ' hidden' : '') + '><label class="chp" style="flex:1"><span>Début</span><input id="mv-debut" type="time" value="' + esc(d.debut) + '"></label>' +
+    '<label class="chp" style="flex:1"><span>Fin</span><input id="mv-fin" type="time" value="' + esc(d.fin) + '"></label></div>' +
+    '<label class="chp"><span>Lieu (facultatif)</span><input id="mv-lieu" type="text" maxlength="200" autocomplete="off" value="' + esc(d.lieu) + '"></label>' +
+    '<label class="chp"><span>Note (facultatif)</span><textarea id="mv-note" rows="3" style="min-height:96px">' + esc(d.note) + '</textarea></label>' +
+    '<div class="rangee" style="margin-bottom:var(--e2)"><button class="btn plein" data-a="mev-ok">Enregistrer</button>' +
+      (x ? '<button class="btn danger" data-a="mev-suppr">Supprimer</button>' : '') + '</div>' +
+    '<p class="pied" id="mv-msg">Après l’enregistrement : « Ajouter à mon calendrier iPhone », puis choisis ton calendrier iCloud partagé.</p></div></div>';
+}
+function lireMev(){
+  var v = function(id){ return $(id) ? $(id).value : ''; };
+  return {titre: v('mv-titre'), date: v('mv-date'), journee: v('mv-journee'), debut: v('mv-debut'), fin: v('mv-fin'), lieu: v('mv-lieu'), note: v('mv-note')};
+}
+/* .ics d'un seul événement, RFC 5545 : VTIMEZONE, UID stable, DTSTAMP, lignes pliées à 75 octets */
+function echIcs(t){ return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function plierIcs(l){
+  var out = [], cur = '', n = 0, enc = window.TextEncoder ? new TextEncoder() : null;
+  Array.from(l).forEach(function(ch){
+    var b = enc ? enc.encode(ch).length : unescape(encodeURIComponent(ch)).length;
+    if (n + b > 75){ out.push(cur); cur = ' ' + ch; n = 1 + b; } else { cur += ch; n += b; }
+  });
+  out.push(cur); return out.join('\r\n');
+}
+function icsDe(x){
+  var j = function(d){ return d.replace(/-/g, ''); }, h = function(t){ return t.replace(':', '') + '00'; };
+  var z = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cap 27//app//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Paris', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000',
+    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT', 'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET',
+    'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE',
+    'BEGIN:VEVENT', 'UID:' + x.id, 'DTSTAMP:' + z];
+  if (x.journee) L.push('DTSTART;VALUE=DATE:' + j(x.date), 'DTEND;VALUE=DATE:' + j(plus(x.date, 1)));
+  else L.push('DTSTART;TZID=Europe/Paris:' + j(x.date) + 'T' + h(x.debut), 'DTEND;TZID=Europe/Paris:' + j(x.date) + 'T' + h(x.fin > x.debut ? x.fin : x.debut));
+  L.push('SUMMARY:' + echIcs(x.titre));
+  if (x.lieu) L.push('LOCATION:' + echIcs(x.lieu));
+  if (x.note) L.push('DESCRIPTION:' + echIcs(x.note));
+  L.push('END:VEVENT', 'END:VCALENDAR');
+  return L.map(plierIcs).join('\r\n') + '\r\n';
+}
+function ouvrirIcs(x){
+  var blob = new Blob([icsDe(x)], {type: 'text/calendar;charset=utf-8'}), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url;
+  /* iPhone : ouvrir le fichier text/calendar propose « Ajouter au calendrier » ; ailleurs, on le télécharge */
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) a.target = '_blank';
+  else a.download = 'cap27-' + x.date + '-' + x.titre.replace(/[^\wÀ-ÿ-]+/g, '-').slice(0, 40) + '.ics';
+  (FE.open ? FE : document.body).appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  return blob;
+}
+function fusionnerMes(l){
+  var n = 0;
+  l.forEach(function(x){ var a = mevDe(x.id); if (!a){ MES.push(x); n++; } else if (x.modifie > a.modifie){ MES[MES.indexOf(a)] = x; n++; } });
+  return n;
+}
 /* ══ Banque d'exercices et journal d'entraînement ══
    Les sujets viennent de cap27.json (clé « banque ») : liens officiels des écoles, jamais de PDF.
    Le chemin iCloud est du TEXTE (« Dans iCloud : … »), jamais un lien.
@@ -1830,6 +2043,8 @@ function plancheLigne(p){ return '<a class="lg" href="' + p[0] + '" target="_bla
 function rPlus(){
   var al = alertesTriees(), tot = al.avenir.length + al.passees.length;
   $('pl-sous').textContent = synchro();
+  $('pl-synchro').innerHTML = '<div class="lg" data-c="icloud"><span class="pt"></span><span class="tx"><b>Calendrier iCloud partagé</b><span>' + esc(texteSynchro()) + '</span>' +
+    '<span>' + esc(synchro() + ' (moteur Cap 27, toutes les heures)') + '</span></span></div>';
   $('pl-n').textContent = al.avenir.length ? al.avenir.length + ' à venir' : '';
   $('pl-alertes').innerHTML = (al.avenir.slice(0, 3).map(ligneAlerte).join('') || '<div class="vide">Rien à arbitrer.</div>') +
     (tot > Math.min(3, al.avenir.length) ? '<button class="lg plus-l" data-a="alertes">Voir les ' + tot + ' alertes</button>' : '');
@@ -1847,7 +2062,8 @@ function rPlus(){
   $('pl-etat').textContent = (n ? n + (n > 1 ? ' coches enregistrées' : ' coche enregistrée') : 'Rien d’enregistré') +
     ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') +
     (nbSuivi() ? ', plus l’avancement des candidatures (' + nbSuivi() + (nbSuivi() > 1 ? ' éléments' : ' élément') + ')' : '') +
-    (ENT.length ? ', et ' + ENT.length + (ENT.length > 1 ? ' séances' : ' séance') + ' d’entraînement' : '') + '. Exporte avant de changer de téléphone.';
+    (ENT.length ? ', et ' + ENT.length + (ENT.length > 1 ? ' séances' : ' séance') + ' d’entraînement' : '') +
+    (MES.length ? ', et ' + MES.length + (MES.length > 1 ? ' événements ajoutés' : ' événement ajouté') + ' dans l’app' : '') + '. Exporte avant de changer de téléphone.';
   var installee = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   $('pl-aide').textContent = installee ? '' : 'Pour l’installer sur iPhone ou iPad : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».';
   $('pl-inst').hidden = !invite;
@@ -1941,12 +2157,13 @@ function copier(s, b){
   else fin(copieSecours(s));
 }
 function exporterVers(quoi){
-  var o = quoi === 'textes' ? {textes: T} : quoi === 'avancement' || quoi === 'entrainement' ? {} : JSON.parse(JSON.stringify(E)), a = document.createElement('a');
+  var o = quoi === 'textes' ? {textes: T} : quoi === 'avancement' || quoi === 'entrainement' || quoi === 'evenements' ? {} : JSON.parse(JSON.stringify(E)), a = document.createElement('a');
   if (quoi === 'tout') o.textes = T;
   if (quoi === 'tout' || quoi === 'avancement') o.avancement = {v: 1, dossiers: SV};
   if (quoi === 'tout' || quoi === 'entrainement') o.entrainement = {v: 1, seances: ENT};
+  if (quoi === 'tout' || quoi === 'evenements') o.evenements_app = {v: 1, evenements: MES};
   a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'}));
-  a.download = 'cap27-' + (quoi === 'textes' || quoi === 'tout' || quoi === 'avancement' || quoi === 'entrainement' ? quoi : 'suivi') + '-' + AUJ + '.json';
+  a.download = 'cap27-' + (quoi === 'textes' || quoi === 'tout' || quoi === 'avancement' || quoi === 'entrainement' || quoi === 'evenements' ? quoi : 'suivi') + '-' + AUJ + '.json';
   (FE.open ? FE : document.body).appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
 }
@@ -1957,15 +2174,16 @@ function rFeuille(){
   if (F.t === 'cr'){
     o = F.o; k = F.k; t = titre(o.raw, !o.ev);
     $('f-titre').textContent = t.t;
-    $('f-sous').textContent = maj(jourCourt(k)) + ', ' + hfr(o.debut) + (o.fin && o.fin !== o.debut ? ' à ' + hfr(o.fin) + ' (' + duree(finM(o) - mnt(o.debut)) + ')' : '');
+    $('f-sous').textContent = maj(jourCourt(k)) + ', ' + (!o.debut ? 'journée entière' : hfr(o.debut) + (o.fin && o.fin !== o.debut ? ' à ' + hfr(o.fin) + ' (' + duree(finM(o) - mnt(o.debut)) + ')' : ''));
     if (o.id && k <= AUJ){
       var f = estFait(k, o);
       h += '<button class="btn large' + (f ? '' : ' plein') + '" data-a="coche" data-k="' + k + '" data-id="' + o.id + '"' + (o.n ? ' data-n="' + o.n + '"' : '') + '>' +
         (f ? 'Annuler la coche' : 'C’est fait') + '</button>';
     }
     h += '<div class="grp">' + (t.s ? '<div class="lg"><span class="tx"><b>' + esc(t.s) + '</b></span></div>' : '') +
-      '<div class="lg" data-c="' + cat(o.raw, o.ev) + '"><span class="pt"></span><span class="tx"><b>' + CAT[cat(o.raw, o.ev)] + '</b></span></div></div>';
+      '<div class="lg" data-c="' + cat(o.raw, o.ev, o.src) + '"><span class="pt"></span><span class="tx"><b>' + CAT[cat(o.raw, o.ev, o.src)] + '</b></span></div></div>';
     if (o.note) h += '<div class="grp"><div class="long">' + esc(sansEmoji(o.note)) + '</div></div>';
+    if (o.src) h += infoMev(o.e);
   } else if (F.t === 'theme'){
     t = THEMES[F.i]; els = evsTheme(t);
     var av = els.filter(function(e){ return e.date >= AUJ; }), pa = els.filter(function(e){ return e.date < AUJ; }).reverse();
@@ -1984,13 +2202,15 @@ function rFeuille(){
     if (!al.avenir.length && !al.passees.length) h = '<div class="grp"><div class="vide">Rien à arbitrer.</div></div>';
   } else if (F.t === 'dossier'){ fDossier(F.c); return; }
   else if (F.t === 'sujet'){ fSujet(F.id); return; }
+  else if (F.t === 'mev'){ if (!F.pret){ F.pret = true; fMev(); } return; }
   else if (F.t === 'seance'){ if (!F.pret){ F.pret = true; fSeance(); } return; }
   else if (F.t === 'anj'){ fJourAn(F.k); return; }
   else if (F.t === 'export'){
     $('f-titre').textContent = 'Exporter';
     $('f-sous').textContent = 'Un fichier à garder pour toi';
-    h = '<div class="grp">' + [['tout', 'Tout', 'Coches, pièces déposées, tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier, l’avancement des candidatures et le journal d’entraînement'],
+    h = '<div class="grp">' + [['tout', 'Tout', 'Coches, pièces déposées, tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier, l’avancement des candidatures, le journal d’entraînement et tes événements'],
       ['avancement', 'Avancement des candidatures', 'Étapes cochées, étapes ajoutées et journal de chaque dossier'],
+      ['evenements', 'Mes événements', MES.length + (MES.length > 1 ? ' événements ajoutés' : ' événement ajouté') + ' depuis l’app'],
       ['entrainement', 'Journal d’entraînement', ENT.length + (ENT.length > 1 ? ' séances' : ' séance') + ' : date, sujet, temps, score, notes'],
       ['textes', 'Textes seuls', 'Pour les passer du PC à l’iPhone sans toucher aux coches'],
       ['suivi', 'Suivi seul', 'Comme avant, sans tes textes']].map(function(x){
@@ -2125,6 +2345,34 @@ var ACTIONS = {
   piece: function(b){ bascule('pieces', b.dataset.c2); rendre(); },
   dovue: function(b){ DOVUE = b.dataset.m; rendre(); },
   bqf: function(b){ BQ[b.dataset.k] = b.dataset.v; rendre(); },
+  'mev-neuf': function(b){ F = null; ouvrir({t: 'mev', id: null, k: b.dataset.k || ''}); var t = $('mv-titre'); if (t) t.focus(); },
+  mev: function(b){ F = null; ouvrir({t: 'mev', id: b.dataset.id}); },
+  'mev-ok': function(){
+    var d = lireMev(), msg = $('mv-msg'), jour = d.journee === 'oui';
+    F.brouillon = d;
+    var faux = function(t, id){ msg.textContent = t; msg.style.color = 'var(--rouge)'; if ($(id)) $(id).focus(); };
+    if (!d.titre.trim()) return faux('Donne un titre à l’événement.', 'mv-titre');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return faux('Indique la date.', 'mv-date');
+    if (!jour && !heureOk(d.debut)) return faux('Indique l’heure de début, ou choisis « journée entière ».', 'mv-debut');
+    if (!jour && heureOk(d.fin) && d.fin <= d.debut) return faux('La fin doit suivre le début.', 'mv-fin');
+    var a = F.id ? mevDe(F.id) : null;
+    var x = mevNet({id: a ? a.id : nouvelUid(), titre: d.titre, date: d.date, journee: jour, debut: jour ? '' : d.debut,
+      fin: jour ? '' : (heureOk(d.fin) ? d.fin : plusHeure(d.debut)), lieu: d.lieu.trim(), note: d.note.trim(), modifie: new Date().toISOString(), synchro: ''});
+    if (!x) return faux('Événement illisible : vérifie le titre et la date.', 'mv-titre');
+    if (a) MES[MES.indexOf(a)] = x; else MES.push(x);
+    if (!noterMes()) return;
+    preparer(); dire('Événement enregistré');
+    F = null; ouvrir({t: 'cr', o: {debut: x.journee ? '' : x.debut, fin: x.journee ? '' : x.fin, raw: x.titre, note: '', ev: true, src: 'moi',
+      e: {titre: x.titre, date: x.date, src: 'moi', etat: 'attente', id: x.id}}, k: x.date});
+    rendre();
+  },
+  'mev-suppr': function(){
+    if (!confirm('Supprimer cet événement de l’app ? S’il est déjà dans ton calendrier iPhone, supprime-le aussi dans Calendrier.')) return;
+    var a = mevDe(F.id); if (a) MES.splice(MES.indexOf(a), 1);
+    if (!noterMes()) return;
+    preparer(); fermer(); rendre(); dire('Événement supprimé');
+  },
+  'mev-ics': function(b){ var x = mevDe(b.dataset.id); if (x) ouvrirIcs(x); },
   sujet: function(b){ ouvrir({t: 'sujet', id: b.dataset.id}); },
   'seance-neuve': function(b){ var r = F && F.t === 'sujet' ? F : null; F = null; ouvrir({t: 'seance', id: null, sujet: b.dataset.id || '', retour: r}); },
   seance: function(b){ var r = F && F.t === 'sujet' ? F : null; F = null; ouvrir({t: 'seance', id: b.dataset.id, retour: r}); },
@@ -2181,7 +2429,7 @@ var ACTIONS = {
   clavier: function(){ UI.clavier = !UI.clavier; try { localStorage.setItem('cap27-ui', JSON.stringify(UI)); } catch (e) {} rendre(); },
   recharger: function(){ $('j-sous').textContent = 'Chargement…'; telecharger().catch(panne); },
   fermer: fermer,
-  exporter: function(){ if (T.length || nbSuivi() || ENT.length) ouvrir({t: 'export'}); else exporterVers('suivi'); },
+  exporter: function(){ if (T.length || nbSuivi() || ENT.length || MES.length) ouvrir({t: 'export'}); else exporterVers('suivi'); },
   importer: function(){
     var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = function(){
@@ -2192,8 +2440,10 @@ var ACTIONS = {
         var tx = x && typeof x === 'object' && Array.isArray(x.textes) ? x.textes.filter(texteValide).map(texteNet) : null;
         var av = x && typeof x === 'object' && x.avancement && x.avancement.v === 1 ? suiviNet(x.avancement.dossiers) : null;
         var en = x && typeof x === 'object' && x.entrainement && x.entrainement.v === 1 && Array.isArray(x.entrainement.seances) ? x.entrainement.seances.map(seanceNette).filter(Boolean) : null;
-        if (!x || typeof x !== 'object' || Array.isArray(x) || (!x.coches && !tx && !av && !en)){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi », « cap27-textes », « cap27-avancement », « cap27-entrainement » ou « cap27-tout ».'); return; }
-        delete x.textes; delete x.avancement; delete x.entrainement;
+        var me = x && typeof x === 'object' && x.evenements_app && x.evenements_app.v === 1 && Array.isArray(x.evenements_app.evenements) ? x.evenements_app.evenements.map(mevNet).filter(Boolean) : null;
+        if (!x || typeof x !== 'object' || Array.isArray(x) || (!x.coches && !tx && !av && !en && !me)){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi », « cap27-textes », « cap27-avancement », « cap27-entrainement », « cap27-evenements » ou « cap27-tout ».'); return; }
+        delete x.textes; delete x.avancement; delete x.entrainement; delete x.evenements_app;
+        if (me && me.length && confirm('Ajouter ' + (me.length > 1 ? 'les ' + me.length + ' événements' : 'l’événement') + ' du fichier ? Rien n’est effacé ici : si un événement existe déjà, la version la plus récente est gardée.')){ fusionnerMes(me); noterMes(); if (D) preparer(); }
         if (en && en.length && confirm('Ajouter ' + (en.length > 1 ? 'les ' + en.length + ' séances' : 'la séance') + ' d’entraînement du fichier ? Rien n’est effacé ici : si une séance existe déjà, la version la plus récente est gardée.')){ fusionnerEnt(en); noterEnt(); }
         if (av && Object.keys(av).length && confirm('Ajouter l’avancement des candidatures du fichier ? Rien n’est effacé ici : les étapes et les notes du fichier s’ajoutent aux tiennes.')){ fusionnerSuivi(av); noterSuivi(); }
         if (x.coches && confirm('Remplacer les coches de cet appareil par celles du fichier ?')){ E = normaliser(x); noter(); }
@@ -2218,11 +2468,13 @@ var ACTIONS = {
 };
 document.addEventListener('change', function(ev){
   var t = ev.target; if (t && t.id === 'bq-ecole'){ BQ.e = t.value; rendre(); }
+  if (t && t.id === 'mv-journee' && $('mv-heures')){ $('mv-heures').hidden = t.value === 'oui'; if (F && F.t === 'mev') F.brouillon = lireMev(); }
 });
 document.addEventListener('input', function(ev){
   var t = ev.target; if (!F || !t) return;
   if (t.id === 'sv-note') F.brNote = t.value; else if (t.id === 'sv-etape') F.brEtape = t.value;
   else if (F.t === 'seance' && /^se-/.test(t.id || '')) F.brouillon = lireSeance();
+  else if (F.t === 'mev' && /^mv-/.test(t.id || '')) F.brouillon = lireMev();
 });
 document.addEventListener('click', function(ev){
   var b = ev.target.closest ? ev.target.closest('[data-a]') : null;
@@ -2287,7 +2539,7 @@ function tic(){
   if (a !== AUJ){ if (JOUR === AUJ) JOUR = a; AUJ = a; PASSE = false; SEM = semaineCourante(); rendre(); }
   else if (VUE === 'v-jour' && JOUR === AUJ && !FE.open) peindre(rJour);
 }
-charger(); chargerTextes(); chargerSuivi(); chargerSolde(); chargerSpeciaux(); chargerEnt(); rNav();
+charger(); chargerTextes(); chargerSuivi(); chargerSolde(); chargerSpeciaux(); chargerEnt(); chargerMes(); rNav();
 telecharger().catch(panne);
 setInterval(tic, 30000);
 document.addEventListener('visibilitychange', function(){
@@ -2302,6 +2554,7 @@ addEventListener('storage', function(e){
   else if (e.key === 'cap27-conges'){ chargerSolde(); rendre(); }
   else if (e.key === 'cap27-conges-speciaux'){ chargerSpeciaux(); rendre(); }
   else if (e.key === 'cap27-entrainement'){ chargerEnt(); rendre(); }
+  else if (e.key === 'cap27-mes-evenements'){ chargerMes(); if (D) preparer(); rendre(); }
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
