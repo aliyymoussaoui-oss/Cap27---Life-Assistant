@@ -386,6 +386,56 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   .btn:hover{background:var(--trait-fort)} .btn.plein:hover{background:var(--accent);opacity:.9}
 }
 @media (max-width:699px){ .bureau{display:none !important} }
+/* ── année : la grille du calendrier universitaire (couleurs officielles, papier blanc dans les deux thèmes) ── */
+.an-filtres{display:flex;flex-wrap:wrap;gap:var(--e2);margin-bottom:var(--e3)}
+.an-f{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 var(--e3);border-radius:20px;background:var(--creux);
+  font-size:var(--f2);font-weight:500;color:var(--t2)}
+.an-f[aria-pressed=true]{background:var(--accent-fond);color:var(--encre);font-weight:600}
+.an-f[aria-pressed=false]{text-decoration:line-through}
+.an-mnv{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-bottom:var(--e2)}
+.an-mnv b{font-size:var(--f5);font-weight:700}
+.an-mnv .ib:disabled{opacity:.3;cursor:default}
+.an-wrap{overflow:auto;max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);border:1px solid #1F2A44;border-radius:10px;background:#fff;overscroll-behavior:contain}
+.an-wrap.un{max-height:none;overflow:hidden}
+.an-g{display:grid;grid-template-columns:repeat(var(--n),minmax(var(--cw),1fr));min-width:min-content;color:#1F2A44;font-family:"Segoe UI",var(--police)}
+.an-h{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1.5px solid #1F2A44;border-left:1px solid #1F2A44;padding:8px 6px;
+  text-align:center;font-weight:700;font-size:var(--f3);color:#1F2A44}
+.an-c{display:flex;align-items:stretch;width:100%;min-height:30px;padding:0;border:0;border-bottom:1px solid #B9B9B9;border-left:1px solid #1F2A44;
+  background:#fff;text-align:left;color:#1F2A44;cursor:pointer}
+.an-g.un .an-c{border-left:0}
+.an-c:hover .an-z{filter:brightness(.96)}
+.an-j{flex:none;width:36px;padding:6px 2px;font-size:11px;font-weight:700;text-align:center;color:#111}
+.an-z{flex:1;min-width:0;padding:3px;background:var(--fd);border-left:1px solid #B9B9B9}
+.an-c.passe .an-z{background:color-mix(in srgb,var(--fd) 60%,#fff)}
+.an-c.passe .an-j{color:#777}
+.an-c[aria-current=date]{outline:2.5px solid #D32F2F;outline-offset:-2.5px;position:relative;z-index:1}
+.an-e{display:block;padding:1px 3px;font-size:11px;font-style:italic;font-weight:700;color:#3B2A00}
+.an-c.ferme .an-e{color:#fff}
+.an-b{display:block;background:rgba(255,255,255,.94);border-radius:4px;padding:2px 4px}
+.an-l{display:block;position:relative;padding-left:10px;font-size:11.5px;line-height:1.3;overflow-wrap:anywhere;color:#1F2A44}
+.an-l + .an-l{margin-top:2px}
+.an-l::before{content:"";position:absolute;left:0;top:.42em;width:6px;height:6px;border-radius:50%;background:var(--tc)}
+.an-l b{color:var(--tc);font-weight:700}
+.an-l.pos{font-style:italic;color:#6E6E6E}
+.an-x{border-left:1px solid #1F2A44;border-bottom:1px solid #EEE;background:#FAFAFA}
+.an-g.un .an-j{width:52px;font-size:13px;padding:10px 2px}
+.an-g.un .an-l{font-size:14px;padding-left:12px}
+.an-g.un .an-l::before{width:7px;height:7px}
+.an-g.un .an-c{min-height:42px}
+.an-g.un .an-e{font-size:13px}
+.an-leg{display:flex;flex-wrap:wrap;gap:6px var(--e4);margin:var(--e3) 0 0;font-size:var(--f2);color:var(--t2)}
+.an-leg span{display:inline-flex;align-items:center;gap:6px}
+.an-leg i{display:inline-block;width:16px;height:11px;border:1px solid #777;border-radius:2px;background:var(--fd)}
+.an-leg i.pt{width:8px;height:8px;border:0;border-radius:50%;background:var(--tc)}
+.an-det{padding:var(--e3) var(--e4);overflow-wrap:anywhere}
+.an-det b.t{color:var(--tc);font-weight:700}
+.an-det .s{display:block;font-size:var(--f2);color:var(--t2);margin-top:2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25);background:var(--fd);vertical-align:-2px;margin-right:6px}
+.neg{color:var(--rouge)}
+.sv-aj{display:flex;gap:var(--e2);margin-top:var(--e2)}
+.sv-aj input{flex:1;min-width:0;min-height:44px;padding:0 var(--e3);border:1px solid var(--t3);border-radius:10px;background:var(--surface)}
+.sv-note{white-space:pre-wrap}
+
 </style>
 </head>
 <body>
@@ -442,7 +492,17 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
     <div class="grp" id="se-avenir"></div>
   </div>
   <div id="ag-annee" hidden>
-    <div class="h2" style="margin-top:0"><h2>Objectifs</h2><span>jalons passés</span></div>
+    <div class="an-filtres" id="an-filtres" role="group" aria-label="Filtrer les dates"></div>
+    <div class="an-mnv" id="an-mnv" hidden>
+      <button class="ib" data-a="anm" data-d="-1" aria-label="Mois précédent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="an-mois"></b>
+      <button class="ib" data-a="anm" data-d="1" aria-label="Mois suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="an-wrap" id="an-grille"></div>
+    <div class="an-leg" id="an-leg"></div>
+    <div class="h2"><h2>Congés</h2><span id="cg-sous"></span></div>
+    <div id="an-conges"></div>
+    <div class="h2"><h2>Objectifs</h2><span>jalons passés</span></div>
     <div class="grp" id="an-objs"></div>
     <div class="macros" id="an-sem"></div>
   </div>
@@ -545,8 +605,12 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
    Les préférences d’affichage vivent à part, sous « cap27-ui », pour ne jamais toucher aux coches.
    Les textes à copier des dossiers vivent sous « cap27-textes » = { v:1, textes:[{id, titre, texte, dossier, modifie}] }
    (dossier : '' pour un texte générique, sinon la clé de la candidature). Ils restent sur l’appareil :
-   rien de ce que tu écris n’est envoyé sur le réseau, et le site publié n’en contient aucun. */
+   rien de ce que tu écris n’est envoyé sur le réseau, et le site publié n’en contient aucun.
+   L’avancement des candidatures vit sous « cap27-suivi » = { v:1, dossiers:{ clé:{ faits:{étape:ISO}, perso:[{id, titre, fait}],
+   notes:[{id, quand, texte}] } } } (clé : celle de cleDossier). Le solde lu sur le bulletin vit sous « cap27-conges » =
+   { cp, cti, date, saisi_le }. Ni l’un ni l’autre ne quitte l’appareil, sauf par un export que tu fais toi-même. */
 var D = null, E = {}, UI = {clavier: true}, EVJ = {}, SEM = 0, MODE = 'semaine', PASSE = false, VUE = 'v-jour', F = null, RETOUR = null;
+var SV = {}, SOLDE = null, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null;
 var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false, T = [], DOVUE = 'cand', POV = false;
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var COURTS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
@@ -1018,8 +1082,9 @@ function rAgenda(){
   $('ag-retour').hidden = an || SEM === semaineCourante();
   if (an){
     $('ag-titre').textContent = 'Année';
-    $('ag-sous').textContent = D.semaines.length + ' semaines · ' + (D.evenements || []).length + ' jalons';
-    rAnnee(); return;
+    $('ag-sous').textContent = D.annuel ? 'Septembre 2026 → août 2027, au format du calendrier universitaire' :
+      D.semaines.length + ' semaines · ' + (D.evenements || []).length + ' jalons';
+    rGrille(); rConges(); rAnnee(); return;
   }
   if (!s){ $('se-jours').innerHTML = '<div class="vide">Aucune semaine au calendrier.</div>'; return; }
   $('ag-titre').textContent = 'Semaine du ' + dateCourte(s.lundi);
@@ -1060,6 +1125,243 @@ function rAnnee(){
   });
   $('an-sem').innerHTML = h + (ouvert ? '</div></div>' : '');
 }
+
+/* ══ Année : la grille du calendrier universitaire, et les congés ══
+   D.annuel et D.conges viennent de moteur/annuel.py : le même calcul que l’image A3 à imprimer. */
+var FAMILLES = [['candidatures', 'Candidatures'], ['salons', 'Portes ouvertes et salons'], ['alternance', 'Alternance et congés']];
+var NOMS_MOIS = ['Septembre', 'Octobre', 'Novembre', 'Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août'];
+var JL = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+var ANJ = {};
+function couleurSure(c){ return typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#8A8A8A'; }
+function moisAnnee(){   /* [[an, mois 0-11]] de septembre à août */
+  var d = dt(D.annuel.du), l = [];
+  d.setDate(1);
+  for (var i = 0; i < 12; i++){ l.push([d.getFullYear(), d.getMonth()]); d.setMonth(d.getMonth() + 1); }
+  return l;
+}
+function datesVisibles(j){ return (j.dates || []).filter(function(x){ return ANF[x.famille] !== false; }); }
+function teteDe(x){ return x.libelle.lastIndexOf(x.tete, 0) === 0 ? x.tete : x.libelle.split(' — ')[0]; }
+function couleurType(t){ return couleurSure((D.annuel.couleurs || {})[t]); }
+function ligneAn(x){
+  var t = teteDe(x);
+  return '<span class="an-l' + (x.type === 'possible' ? ' pos' : '') + '" style="--tc:' + couleurType(x.type) + '"><b>' + esc(t) + '</b>' + esc(x.libelle.slice(t.length)) + '</span>';
+}
+function caseAn(j){
+  var f = D.annuel.fonds[j.f] || {}, d = dt(j.d), vis = datesVisibles(j);
+  return '<button class="an-c' + (j.d < AUJ ? ' passe' : '') + (j.f === 'ferme' ? ' ferme' : '') + '" data-a="anj" data-k="' + j.d + '" style="--fd:' + couleurSure(f.couleur) + '"' +
+    (j.d === AUJ ? ' aria-current="date"' : '') + ' aria-label="' + esc(maj(jourLong(j.d)) + ' : ' + (f.libelle || '') + (j.e ? ', ' + j.e : '') +
+      (vis.length ? ', ' + vis.length + (vis.length > 1 ? ' dates' : ' date') : '')) + '">' +
+    '<span class="an-j">' + JL[d.getDay()] + ' ' + d.getDate() + '</span><span class="an-z">' + (j.e ? '<i class="an-e">' + esc(j.e) + '</i>' : '') +
+    (vis.length ? '<span class="an-b">' + vis.map(ligneAn).join('') + '</span>' : '') + '</span></button>';
+}
+function rGrille(){
+  var a = D.annuel;
+  if (!a || !Array.isArray(a.jours) || !a.fonds){
+    $('an-grille').innerHTML = '<div class="vide">La grille de l’année n’est pas dans ces données : régénère-les.</div>';
+    $('an-filtres').innerHTML = ''; $('an-leg').innerHTML = ''; $('an-mnv').hidden = true; return;
+  }
+  ANJ = {}; a.jours.forEach(function(j){ ANJ[j.d] = j; });
+  var tous = moisAnnee(), un = !LARGE.matches;
+  if (ANM == null){ var x = AUJ.slice(0, 7); ANM = 0; tous.forEach(function(m, i){ if (m[0] + '-' + p2(m[1] + 1) === x) ANM = i; }); }
+  var mois = un ? [tous[ANM]] : tous;
+  $('an-filtres').innerHTML = FAMILLES.map(function(f){
+    return '<button class="an-f" data-a="anf" data-v="' + f[0] + '" aria-pressed="' + (ANF[f[0]] !== false) + '">' + f[1] + '</button>'; }).join('');
+  $('an-mnv').hidden = !un;
+  $('an-mois').textContent = NOMS_MOIS[ANM] + ' ' + tous[ANM][0];
+  qsa('[data-a="anm"]').forEach(function(b){ b.disabled = (+b.dataset.d < 0 && ANM === 0) || (+b.dataset.d > 0 && ANM === 11); });
+  var h = '<div class="an-g' + (un ? ' un' : '') + '" style="--n:' + mois.length + ';--cw:' + (un ? '0px' : '176px') + '">';
+  if (!un) h += mois.map(function(m, i){ return '<div class="an-h">' + NOMS_MOIS[i] + ' ' + m[0] + '</div>'; }).join('');
+  for (var d = 1; d <= 31; d++){
+    mois.forEach(function(m){
+      var j = ANJ[m[0] + '-' + p2(m[1] + 1) + '-' + p2(d)];
+      h += j ? caseAn(j) : (un ? '' : '<div class="an-x"></div>');
+    });
+  }
+  $('an-grille').innerHTML = h + '</div>';
+  $('an-grille').classList.toggle('un', un);
+  $('an-leg').innerHTML = Object.keys(a.fonds).map(function(k){ return '<span><i style="--fd:' + couleurSure(a.fonds[k].couleur) + '"></i>' + esc(a.fonds[k].libelle) + '</span>'; }).join('') +
+    Object.keys(a.types || {}).map(function(k){ return '<span><i class="pt" style="--tc:' + couleurSure(a.types[k].couleur) + '"></i>' + esc(a.types[k].libelle) + '</span>'; }).join('');
+}
+/* le détail d’un jour : fond, dates complètes, ce qu’il faut couvrir, et l’avancement des dossiers liés */
+function fJourAn(k){
+  var j = ANJ[k], h = '';
+  if (!j){ fermer(); return; }
+  var f = D.annuel.fonds[j.f] || {}, vis = datesVisibles(j), cach = (j.dates || []).length - vis.length;
+  $('f-titre').textContent = maj(jourLong(k)) + ' ' + dt(k).getFullYear();
+  $('f-sous').textContent = (f.libelle || '') + (j.e ? ' · ' + j.e : '');
+  h += '<div class="grp"><div class="lg"><span class="tx"><b><span class="sw" style="--fd:' + couleurSure(f.couleur) + '"></span>' + esc(f.libelle || '') + '</b>' +
+    (j.e ? '<span>' + esc(j.e) + '</span>' : '') + '</span></div></div>';
+  if (vis.length) h += '<div class="h2"><h2>Ce jour-là</h2><span>' + vis.length + (vis.length > 1 ? ' dates' : ' date') + '</span></div><div class="grp">' + vis.map(function(x){
+    var t = teteDe(x), l = '<div class="an-det" style="--tc:' + couleurType(x.type) + '"><b class="t">' + esc(t) + '</b>' + esc(x.libelle.slice(t.length));
+    (x.details || []).forEach(function(s){ l += '<span class="s">' + esc(s) + '</span>'; });
+    if (x.jusqua) l += '<span class="s">Jusqu’au ' + esc(dateCourte(x.jusqua)) + '</span>';
+    if (/^(entretien|oral|ecrits|test|concours)$/.test(x.type)){
+      if (j.f === 'entreprise') l += '<span class="s" style="color:var(--orange);font-weight:600">Jour d’entreprise : à couvrir en CTI ou en congé.</span>';
+      else if (j.f === 'academique' || j.f === 'soutenance') l += '<span class="s" style="color:var(--rouge);font-weight:600">Jour d’IUT : absence à justifier.</span>';
+    }
+    l += '</div>';
+    (x.dossiers || []).forEach(function(cle){
+      var c2 = dossierDe(cle); if (!c2) return;
+      var av = avancement(cle);
+      l += '<button class="lg" data-a="po" data-c2="' + esc(cle) + '"><span class="tx"><b>' + esc(c2.ecole || 'Dossier') + '</b><span>Avancement : ' + av.faits + ' sur ' + av.total + ' étapes</span>' +
+        '<span class="barre"><i style="width:' + Math.round(av.faits / Math.max(1, av.total) * 100) + '%"></i></span></span>' + CHEV + '</button>';
+    });
+    return l;
+  }).join('') + '</div>';
+  else h += '<div class="grp" style="margin-top:var(--e3)"><div class="vide">Aucune date' + (cach ? ' affichée : ' + cach + ' masquée' + (cach > 1 ? 's' : '') + ' par les filtres' : ' ce jour-là') + '.</div></div>';
+  if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e4)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
+  $('f-corps').innerHTML = h;
+}
+/* ── congés : relevé (ou solde saisi), bascule du 1er janvier, projection jusqu’au 31/08 ── */
+function fj(x){ return (Math.round(x * 1000) / 1000).toFixed(3).replace('.', ',').replace('-', '−'); }
+function chargerSolde(){
+  var x; try { x = JSON.parse(localStorage.getItem('cap27-conges') || 'null'); } catch (e) { x = null; }
+  SOLDE = x && typeof x === 'object' && isFinite(x.cp) && isFinite(x.cti) && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x : null;
+}
+function baseConges(){
+  var r = D.conges.releve;
+  return SOLDE ? {cp: +SOLDE.cp, cti: +SOLDE.cti, date: SOLDE.date, saisie: true} : {cp: r.cp, cti: r.cti, date: r.date, saisie: false};
+}
+/* même arithmétique que moteur/annuel.compteurs : le solde de départ est pris en fin de son mois */
+function projeter(b){
+  var mb = b.date.slice(0, 7), h = {ouvres: {cp: b.cp, cti: b.cti}, ouvrables: {cp: b.cp, cti: b.cti}}, rows = [];
+  (D.conges.mois || []).forEach(function(m){
+    if (m.mois <= mb) return;
+    var r = {mois: m.mois, bascule: null, conf: !!m.a_confirmer, travaille: m.mois_travaille !== false};
+    ['ouvres', 'ouvrables'].forEach(function(k){
+      var x = h[k], hy = m.hypotheses && m.hypotheses[k];
+      if (m.bascule){ if (k === 'ouvres') r.bascule = x.cp; x.cti += x.cp; x.cp = 0; }
+      var pcp = hy ? hy.pris_cp : m.pris_cp, pcti = hy && hy.pris_cti != null ? hy.pris_cti : m.pris_cti;
+      x.cp += m.acquis_cp - pcp; x.cti += m.acquis_cti - pcti;
+      r[k] = {cp: x.cp, cti: x.cti, pris: pcp};
+    });
+    r.diverge = r.conf || Math.abs(h.ouvres.cp - h.ouvrables.cp) > 1e-9;
+    rows.push(r);
+  });
+  return rows;
+}
+function nomMois(m){ var d = dt(m + '-01'); return maj(MOIS[d.getMonth()]) + ' ' + d.getFullYear(); }
+function nb(x){ return '<span' + (x < -1e-9 ? ' class="neg"' : '') + '>' + fj(x) + '</span>'; }
+function ligneEpreuve(x){
+  return '<button class="lg" data-a="anj" data-k="' + x.date + '"><span class="quand court num">' + esc(dateCourte(x.date)) + '</span><span class="tx"><b>' + esc(x.libelle) + '</b>' +
+    (x.fenetre_jusqua ? '<span>Fenêtre jusqu’au ' + esc(dateCourte(x.fenetre_jusqua)) + ' : le jour exact arrive avec la convocation</span>' : '') + '</span>' + CHEV + '</button>';
+}
+function rConges(){
+  var C = D.conges, a = D.annuel;
+  if (!C || !C.releve || !C.regles){ $('an-conges').innerHTML = '<div class="grp"><div class="vide">Les compteurs ne sont pas dans ces données.</div></div>'; $('cg-sous').textContent = ''; return; }
+  var b = baseConges(), rows = projeter(b), der = rows[rows.length - 1], h = '';
+  $('cg-sous').textContent = b.saisie ? 'solde saisi, prioritaire' : (C.releve.a_verifier ? 'relevé à vérifier' : 'relevé');
+  h += '<div class="grp"><div class="stats num">' +
+    '<div><b>' + fj(b.cp) + '</b><span>j de CP au ' + esc(dateCourte(b.date)) + '</span></div>' +
+    '<div><b>' + fj(b.cti) + '</b><span>j de CTI au ' + esc(dateCourte(b.date)) + '</span></div>' +
+    '<div><b>' + (der ? fj(der.ouvres.cti) : '–') + '</b><span>j de CTI au 31 août</span></div></div>' +
+    '<div class="lg"><span class="tx"><b>' + (b.saisie ? 'Solde lu sur ton bulletin du ' + esc(dateCourte(b.date)) + ', saisi le ' + esc(dateCourte(String(SOLDE.saisi_le || '').slice(0, 10) || b.date))
+      : 'Relevé au ' + esc(dateCourte(C.releve.date)) + (C.releve.a_verifier ? ', à vérifier sur le bulletin de décembre 2026' : '')) + '</b>' +
+    '<span>' + esc(C.regles.bascule_1er_janvier || '') + ' Ensuite +' + fj(C.regles.cp_acquis_par_mois) + ' j de CP par mois et +' +
+      fj(C.regles.cti_acquis_par_mois_travaille) + ' j de CTI par mois travaillé.</span></span></div></div>';
+  h += '<div class="h2"><h2>Projection</h2><span>solde en fin de mois</span></div><div class="grp">' + (rows.map(function(r){
+    var s = [];
+    if (r.bascule != null) s.push('1er janvier : ' + fj(r.bascule) + ' j de CP basculent dans le CTI');
+    if (r.ouvres.pris || r.ouvrables.pris) s.push(r.conf ? 'congés posés : ' + fj(r.ouvres.pris) + ' j ouvrés ou ' + fj(r.ouvrables.pris) + ' j ouvrables (unité à confirmer)'
+      : 'congés posés : ' + fj(r.ouvres.pris) + ' j');
+    if (!r.travaille) s.push('mois non travaillé : pas de CTI acquis');
+    return '<div class="lg"><span class="tx"><b>' + nomMois(r.mois) + '</b>' + (s.length ? '<span>' + esc(maj(s.join(' · '))) + '</span>' : '') + '</span>' +
+      '<span class="dr num"><b>CP ' + (r.diverge ? nb(r.ouvres.cp) + ' ou ' + nb(r.ouvrables.cp) : nb(r.ouvres.cp)) + '</b>CTI ' + nb(r.ouvres.cti) + '</span></div>';
+  }).join('') || '<div class="vide">Plus aucun mois à projeter après ce solde.</div>') + '</div>';
+  if (der && der.diverge) h += '<p class="pied">Deux soldes de CP en août : en jours ouvrés, puis en jours ouvrables. L’unité de décompte n’est pas encore connue (bulletin ou accord d’entreprise) : rien n’est tranché à ta place. ' +
+    esc(C.regles.fin_de_contrat_note || '') + '</p>';
+  if (C.regles.regle_d_or) h += '<p class="pied">' + esc(C.regles.regle_d_or) + '</p>';
+  var cti = (a && a.a_couvrir_cti) || [], iut = (a && a.absences_iut) || [];
+  h += '<div class="h2"><h2>À couvrir en CTI ou en congé</h2><span>' + cti.length + ' en entreprise</span></div><div class="grp">' +
+    (cti.map(ligneEpreuve).join('') || '<div class="vide">Aucune épreuve un jour d’entreprise.</div>') + '</div>';
+  h += '<div class="h2"><h2>Absences à justifier à l’IUT</h2><span>' + iut.length + ' en période académique</span></div><div class="grp">' +
+    (iut.map(ligneEpreuve).join('') || '<div class="vide">Aucune épreuve un jour d’IUT.</div>') + '</div>';
+  h += '<div class="h2"><h2>Solde lu sur le bulletin</h2></div><div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
+    '<div class="rangee"><label class="chp" style="flex:1"><span>CP (jours)</span><input id="cg-cp" type="text" inputmode="decimal" autocomplete="off" value="' +
+      (SOLDE ? fj(SOLDE.cp) : '') + '" placeholder="' + fj(C.releve.cp) + '"></label>' +
+    '<label class="chp" style="flex:1"><span>CTI (jours)</span><input id="cg-cti" type="text" inputmode="decimal" autocomplete="off" value="' +
+      (SOLDE ? fj(SOLDE.cti) : '') + '" placeholder="' + fj(C.releve.cti) + '"></label></div>' +
+    '<label class="chp"><span>Date du bulletin (fin du mois qu’il couvre)</span><input id="cg-date" type="date" min="2026-12-01" max="' +
+      esc(C.regles.fin_de_contrat || '2027-08-31') + '" value="' + esc(SOLDE ? SOLDE.date : C.releve.date) + '"></label>' +
+    '<div class="rangee" style="margin-bottom:var(--e2)"><button class="btn plein" data-a="cg-ok">Enregistrer</button>' +
+      (SOLDE ? '<button class="btn" data-a="cg-suppr">Revenir au relevé</button>' : '') + '</div>' +
+    '<p class="pied" id="cg-msg">Gardé sur cet appareil uniquement. Le solde saisi remplace le relevé : la projection repart de lui, mois par mois.</p></div></div>';
+  $('an-conges').innerHTML = h;
+}
+/* ══ Avancement des candidatures : local à l’appareil, jamais publié ══ */
+var ETAPES = [['compte', 'Compte créé sur la plateforme'], ['pieces', 'Pièces réunies'], ['avis_demande', 'Avis de poursuite d’études demandé'],
+  ['avis_recu', 'Avis de poursuite d’études reçu'], ['lettre', 'Lettre de motivation écrite'], ['frais', 'Frais payés'], ['depot', 'Dossier déposé'],
+  ['convocation', 'Convocation reçue'], ['epreuve', 'Épreuve ou entretien passé'], ['resultat', 'Résultat reçu']];
+function isoSur(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(s) ? s.slice(0, 40) : null; }
+function idSur(s){ return typeof s === 'string' && /^[\w-]{1,40}$/.test(s) ? s : null; }
+function suiviNet(o){
+  var out = {};
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  Object.keys(o).forEach(function(k){
+    var x = o[k]; if (!x || typeof x !== 'object' || k.length > 400) return;
+    var s = {faits: {}, perso: [], notes: []};
+    if (x.faits && typeof x.faits === 'object') Object.keys(x.faits).forEach(function(e){ var q = isoSur(x.faits[e]); if (q && idSur(e)) s.faits[e] = q; });
+    (Array.isArray(x.perso) ? x.perso : []).forEach(function(p){
+      if (p && idSur(p.id) && typeof p.titre === 'string' && p.titre.trim()) s.perso.push({id: p.id, titre: p.titre.slice(0, 120), fait: isoSur(p.fait)}); });
+    (Array.isArray(x.notes) ? x.notes : []).forEach(function(n){
+      if (n && idSur(n.id) && typeof n.texte === 'string' && isoSur(n.quand)) s.notes.push({id: n.id, quand: isoSur(n.quand), texte: n.texte.slice(0, 4000)}); });
+    out[k] = s;
+  });
+  return out;
+}
+function chargerSuivi(){
+  var x; try { x = JSON.parse(localStorage.getItem('cap27-suivi') || '{}'); } catch (e) { x = {}; }
+  SV = x && x.v === 1 ? suiviNet(x.dossiers) : {};
+}
+function noterSuivi(){
+  try { localStorage.setItem('cap27-suivi', JSON.stringify({v: 1, dossiers: SV})); }
+  catch (e) { alert('Impossible d’enregistrer sur cet appareil : exporte ton suivi pour ne rien perdre.'); }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
+}
+function suiviDe(k, creer){ var s = SV[k]; if (!s){ s = {faits: {}, perso: [], notes: []}; if (creer) SV[k] = s; } return s; }
+function avancement(k){
+  var s = suiviDe(k), n = ETAPES.filter(function(e){ return s.faits[e[0]]; }).length + s.perso.filter(function(p){ return p.fait; }).length;
+  return {faits: n, total: ETAPES.length + s.perso.length};
+}
+function tagAvancement(k){ var av = avancement(k); return '<span class="tag' + (av.faits ? ' vert' : '') + '">' + av.faits + '/' + av.total + ' étapes</span>'; }
+function nid(){ return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function quandFr(q){ var t = new Date(q); return isNaN(t) ? '' : dateCourte(iso(t)) + ' ' + t.getFullYear() + ', ' + t.getHours() + 'h' + p2(t.getMinutes()); }
+function etapeHTML(k, id, titre, fait, perso){
+  var b = '<button class="' + (perso ? 'lm' : 'lg') + (fait ? ' fait' : '') + '" data-a="sv-etape" data-c2="' + esc(k) + '" data-id="' + esc(id) + '"' +
+    (perso ? ' data-v="perso"' : '') + ' aria-pressed="' + !!fait + '">' + ROND + '<span class="tx"><b>' + esc(titre) + '</b>' +
+    (fait ? '<span>Fait le ' + esc(quandFr(fait)) + '</span>' : '') + '</span></button>';
+  return perso ? '<div class="lg mix">' + b + '<button class="btn cp" data-a="sv-retirer" data-c2="' + esc(k) + '" data-id="' + esc(id) +
+    '" aria-label="Retirer l’étape ' + esc(titre) + '">Retirer</button></div>' : b;
+}
+function suiviHTML(k){
+  var s = suiviDe(k), av = avancement(k), h = '';
+  h += '<div class="h2"><h2>Avancement</h2><span class="num">' + av.faits + ' sur ' + av.total + ' étapes</span></div><div class="grp">' +
+    '<div class="lg" style="min-height:0;padding-top:var(--e3);padding-bottom:var(--e3)"><span class="tx"><span class="barre" style="margin:0"><i style="width:' +
+      Math.round(av.faits / Math.max(1, av.total) * 100) + '%"></i></span></span></div>' +
+    ETAPES.map(function(e){ return etapeHTML(k, e[0], e[1], s.faits[e[0]], false); }).join('') +
+    s.perso.map(function(p){ return etapeHTML(k, p.id, p.titre, p.fait, true); }).join('') + '</div>' +
+    '<div class="sv-aj"><input id="sv-etape" type="text" maxlength="120" autocomplete="off" placeholder="Ajouter ta propre étape" aria-label="Nouvelle étape" value="' +
+      esc((F && F.brEtape) || '') + '"><button class="btn" data-a="sv-ajout" data-c2="' + esc(k) + '">Ajouter</button></div>';
+  h += '<div class="h2"><h2>Journal</h2><span>' + (s.notes.length ? s.notes.length + (s.notes.length > 1 ? ' notes' : ' note') : '') + '</span></div>' +
+    '<label class="chp"><span>Ce que tu as fait</span><textarea id="sv-note" rows="3" style="min-height:96px" placeholder="J’ai envoyé la demande d’avis, payé les frais…">' +
+      esc((F && F.brNote) || '') + '</textarea></label>' +
+    '<button class="btn plein large" data-a="sv-noter" data-c2="' + esc(k) + '">Noter</button>';
+  if (s.notes.length) h += '<div class="grp" style="margin-top:var(--e3)">' + s.notes.slice().sort(function(a, b){ return a.quand < b.quand ? 1 : -1; }).map(function(n){
+    return '<div class="lg mix"><div class="lm" style="cursor:default"><span class="tx"><b>' + esc(maj(quandFr(n.quand))) + '</b><span class="sv-note">' + esc(n.texte) + '</span></span></div>' +
+      '<button class="btn cp" data-a="sv-oublier" data-c2="' + esc(k) + '" data-id="' + esc(n.id) + '" aria-label="Supprimer la note">Supprimer</button></div>';
+  }).join('') + '</div>';
+  h += '<p class="pied">Gardé sur cet appareil uniquement, jamais publié. Réglages › Exporter pour le sauvegarder ou le passer sur un autre appareil.</p>';
+  return h;
+}
+function fusionnerSuivi(x){
+  Object.keys(x).forEach(function(k){
+    var a = suiviDe(k, true), b = x[k];
+    Object.keys(b.faits).forEach(function(e){ if (!a.faits[e]) a.faits[e] = b.faits[e]; });
+    b.perso.forEach(function(p){ var q = a.perso.filter(function(y){ return y.id === p.id; })[0]; if (!q) a.perso.push(p); else if (!q.fait && p.fait) q.fait = p.fait; });
+    b.notes.forEach(function(n){ if (!a.notes.some(function(y){ return y.id === n.id; })) a.notes.push(n); });
+  });
+}
+function nbSuivi(){ var n = 0; Object.keys(SV).forEach(function(k){ var s = SV[k]; n += Object.keys(s.faits).length + s.perso.length + s.notes.length; }); return n; }
 
 /* ══ Suivi ══ */
 function rSuivi(){
@@ -1241,7 +1543,7 @@ function rDossiers(){
     var e = etatDe(c), x = compte(c), np = piecesDe(c).length, ville = c.ville && c.ville !== 'a_confirmer' ? c.ville : '';
     return '<button class="lg" data-a="dossier" data-i="' + i + '"><span class="tx"><b style="font-weight:600">' + esc(c.ecole || 'École') + '</b>' +
       '<span>' + esc([c.formation, ville].filter(Boolean).join(', ')) + '</span>' +
-      '<span style="margin-top:6px"><span class="tag ' + e[1] + '">' + e[0] + '</span>' + (np ? '&ensp;' + piecesFaites(c) + ' sur ' + np + (np > 1 ? ' pièces' : ' pièce') : '') + '</span>' +
+      '<span style="margin-top:6px"><span class="tag ' + e[1] + '">' + e[0] + '</span>' + (np ? '&ensp;' + piecesFaites(c) + ' sur ' + np + (np > 1 ? ' pièces' : ' pièce') : '') + '&ensp;' + tagAvancement(cleDossier(c)) + '</span>' +
       prochainePorte(c) + '</span>' +
       '<span class="dr num ' + x.cls + '">' + (x.b ? '<b>' + x.b + '</b>' : '') + esc(x.s) + '</span>' + CHEV + '</button>';
   }).join('') + '</div>';
@@ -1266,6 +1568,7 @@ function fDossier(c){
   h += '<div class="grp">' + champ('État', '<span class="tag ' + e[1] + '">' + e[0] + '</span>') +
     champ('Ouverture', esc(maj(quand(ou)))) +
     champ('Clôture', (x.b && cl && c.etat !== 'pas_encore_ouverte' ? '<b>' + x.b + '</b>' : '') + esc(maj(quand(cl))), 'num ' + x.cls) + '</div>';
+  h += suiviHTML(k);
   var po = portesDe(c), pav = po.filter(function(p){ return !p.passee; }), ppa = po.filter(function(p){ return p.passee; }).reverse();
   h += '<div class="h2"><h2>Portes ouvertes</h2><span class="num">' + (pav.length ? pav.length + ' à venir' : '') + '</span></div><div class="grp">' +
     (pav.length ? '' : '<div class="vide">Aucune date publiée' + (ppa.length ? ' après celle' + (ppa.length > 1 ? 's' : '') + ' déjà passée' + (ppa.length > 1 ? 's' : '') : ' pour l’instant') + '.</div>') +
@@ -1341,7 +1644,8 @@ function rPlus(){
   var suivis = {}; SOCLE.forEach(function(s){ suivis[s.id] = 1; });   /* les anciennes coches maths et vélo ne comptent plus */
   var n = Object.keys(E.coches).filter(function(k){ return k.indexOf('#') < 0 && suivis[k.split('|')[1]]; }).length;
   $('pl-etat').textContent = (n ? n + (n > 1 ? ' coches enregistrées' : ' coche enregistrée') : 'Rien d’enregistré') +
-    ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') + '. Exporte avant de changer de téléphone.';
+    ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') +
+    (nbSuivi() ? ', plus l’avancement des candidatures (' + nbSuivi() + (nbSuivi() > 1 ? ' éléments' : ' élément') + ')' : '') + '. Exporte avant de changer de téléphone.';
   var installee = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   $('pl-aide').textContent = installee ? '' : 'Pour l’installer sur iPhone ou iPad : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».';
   $('pl-inst').hidden = !invite;
@@ -1435,10 +1739,11 @@ function copier(s, b){
   else fin(copieSecours(s));
 }
 function exporterVers(quoi){
-  var o = quoi === 'textes' ? {textes: T} : JSON.parse(JSON.stringify(E)), a = document.createElement('a');
+  var o = quoi === 'textes' ? {textes: T} : quoi === 'avancement' ? {} : JSON.parse(JSON.stringify(E)), a = document.createElement('a');
   if (quoi === 'tout') o.textes = T;
+  if (quoi === 'tout' || quoi === 'avancement') o.avancement = {v: 1, dossiers: SV};
   a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'}));
-  a.download = 'cap27-' + (quoi === 'textes' ? 'textes' : quoi === 'tout' ? 'suivi-textes' : 'suivi') + '-' + AUJ + '.json';
+  a.download = 'cap27-' + (quoi === 'textes' ? 'textes' : quoi === 'tout' ? 'tout' : quoi === 'avancement' ? 'avancement' : 'suivi') + '-' + AUJ + '.json';
   (FE.open ? FE : document.body).appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
 }
@@ -1475,10 +1780,12 @@ function rFeuille(){
     if (al.passees.length) h += '<div class="h2"><h2>Passées</h2></div><div class="grp">' + al.passees.map(ligneAlerte).join('') + '</div>';
     if (!al.avenir.length && !al.passees.length) h = '<div class="grp"><div class="vide">Rien à arbitrer.</div></div>';
   } else if (F.t === 'dossier'){ fDossier(F.c); return; }
+  else if (F.t === 'anj'){ fJourAn(F.k); return; }
   else if (F.t === 'export'){
     $('f-titre').textContent = 'Exporter';
     $('f-sous').textContent = 'Un fichier à garder pour toi';
-    h = '<div class="grp">' + [['tout', 'Suivi et textes', 'Coches, pièces déposées et tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier'],
+    h = '<div class="grp">' + [['tout', 'Tout', 'Coches, pièces déposées, tes ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier et l’avancement des candidatures'],
+      ['avancement', 'Avancement des candidatures', 'Étapes cochées, étapes ajoutées et journal de chaque dossier'],
       ['textes', 'Textes seuls', 'Pour les passer du PC à l’iPhone sans toucher aux coches'],
       ['suivi', 'Suivi seul', 'Comme avant, sans tes textes']].map(function(x){
         return '<button class="lg" data-a="exporter-v" data-v="' + x[0] + '"><span class="tx"><b>' + x[1] + '</b><span>' + esc(x[2]) + '</span></span>' + CHEV + '</button>'; }).join('') + '</div>' +
@@ -1549,6 +1856,52 @@ var ACTIONS = {
     if (VUE === 'v-jour' || VUE === 'v-agenda') transition(rendre); else montrer('v-jour');
   },
   mode: function(b){ MODE = b.dataset.m; rendre(); },
+  anf: function(b){ ANF[b.dataset.v] = ANF[b.dataset.v] === false; rendre(); },
+  anm: function(b){ ANM = Math.max(0, Math.min(11, (ANM || 0) + (+b.dataset.d))); rendre(); },
+  anj: function(b){ ouvrir({t: 'anj', k: b.dataset.k}); },
+  'cg-ok': function(){
+    var lu = function(id){ return parseFloat(String($(id).value).replace(',', '.').replace('−', '-')); };
+    var cp = lu('cg-cp'), cti = lu('cg-cti'), d = $('cg-date').value, fin = D.conges.regles.fin_de_contrat || '2027-08-31';
+    if (!isFinite(cp) || !isFinite(cti) || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < '2026-12-01' || d > fin){
+      $('cg-msg').textContent = 'Indique les deux soldes (par exemple 4,000) et une date entre le 1er décembre 2026 et la fin du contrat.';
+      $('cg-msg').style.color = 'var(--rouge)'; return;
+    }
+    SOLDE = {cp: cp, cti: cti, date: d, saisi_le: new Date().toISOString()};
+    try { localStorage.setItem('cap27-conges', JSON.stringify(SOLDE)); } catch (e) {}
+    rendre(); dire('Solde enregistré');
+  },
+  'cg-suppr': function(){
+    if (!confirm('Oublier le solde saisi et revenir au relevé ?')) return;
+    SOLDE = null; try { localStorage.removeItem('cap27-conges'); } catch (e) {} rendre();
+  },
+  'sv-etape': function(b){
+    var k = b.dataset.c2, s = suiviDe(k, true), id = b.dataset.id, maint = new Date().toISOString();
+    if (b.dataset.v === 'perso'){ var p = s.perso.filter(function(x){ return x.id === id; })[0]; if (p) p.fait = p.fait ? null : maint; }
+    else if (s.faits[id]) delete s.faits[id]; else s.faits[id] = maint;
+    noterSuivi(); rendre(); var av = avancement(k); dire(av.faits + ' sur ' + av.total + ' étapes');
+  },
+  'sv-ajout': function(b){
+    var t = ($('sv-etape') && $('sv-etape').value || '').trim().slice(0, 120);
+    if (!t){ if ($('sv-etape')) $('sv-etape').focus(); return; }
+    suiviDe(b.dataset.c2, true).perso.push({id: nid(), titre: t, fait: null}); if (F) F.brEtape = ''; noterSuivi(); rendre(); dire('Étape ajoutée');
+  },
+  'sv-retirer': function(b){
+    var s = suiviDe(b.dataset.c2, true), p = s.perso.filter(function(x){ return x.id === b.dataset.id; })[0];
+    if (!p || !confirm('Retirer l’étape « ' + p.titre + ' » ?')) return;
+    s.perso.splice(s.perso.indexOf(p), 1); noterSuivi(); rendre();
+  },
+  'sv-noter': function(b){
+    var t = ($('sv-note') && $('sv-note').value || '').trim();
+    if (!t){ if ($('sv-note')) $('sv-note').focus(); return; }
+    suiviDe(b.dataset.c2, true).notes.push({id: nid(), quand: new Date().toISOString(), texte: t.slice(0, 4000)});
+    if (F) F.brNote = ''; noterSuivi(); rendre(); dire('Noté');
+  },
+  'sv-oublier': function(b){
+    var s = suiviDe(b.dataset.c2, true), n = s.notes.filter(function(x){ return x.id === b.dataset.id; })[0];
+    if (!n || !confirm('Supprimer cette note ? C’est définitif.')) return;
+    s.notes.splice(s.notes.indexOf(n), 1); noterSuivi(); rendre();
+  },
+
   sem: function(b){ var d = +b.dataset.d; SEM = d ? Math.max(0, Math.min(D.semaines.length - 1, SEM + d)) : semaineCourante(); transition(rendre); },
   versem: function(b){ SEM = +b.dataset.i; MODE = 'semaine'; transition(function(){ rendre(); scrollTo(0, 0); }); },
   jour: function(b){ allerJour(b.dataset.k); },
@@ -1591,7 +1944,7 @@ var ACTIONS = {
   clavier: function(){ UI.clavier = !UI.clavier; try { localStorage.setItem('cap27-ui', JSON.stringify(UI)); } catch (e) {} rendre(); },
   recharger: function(){ $('j-sous').textContent = 'Chargement…'; telecharger().catch(panne); },
   fermer: fermer,
-  exporter: function(){ if (T.length) ouvrir({t: 'export'}); else exporterVers('suivi'); },
+  exporter: function(){ if (T.length || nbSuivi()) ouvrir({t: 'export'}); else exporterVers('suivi'); },
   importer: function(){
     var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = function(){
@@ -1600,8 +1953,10 @@ var ACTIONS = {
       l.onload = function(){
         var x; try { x = JSON.parse(l.result); } catch (e) { x = null; }
         var tx = x && typeof x === 'object' && Array.isArray(x.textes) ? x.textes.filter(texteValide).map(texteNet) : null;
-        if (!x || typeof x !== 'object' || Array.isArray(x) || (!x.coches && !tx)){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi » ou « cap27-textes ».'); return; }
-        delete x.textes;
+        var av = x && typeof x === 'object' && x.avancement && x.avancement.v === 1 ? suiviNet(x.avancement.dossiers) : null;
+        if (!x || typeof x !== 'object' || Array.isArray(x) || (!x.coches && !tx && !av)){ alert('Ce fichier n’est pas un export de Cap 27. Choisis un fichier « cap27-suivi », « cap27-textes », « cap27-avancement » ou « cap27-tout ».'); return; }
+        delete x.textes; delete x.avancement;
+        if (av && Object.keys(av).length && confirm('Ajouter l’avancement des candidatures du fichier ? Rien n’est effacé ici : les étapes et les notes du fichier s’ajoutent aux tiennes.')){ fusionnerSuivi(av); noterSuivi(); }
         if (x.coches && confirm('Remplacer les coches de cet appareil par celles du fichier ?')){ E = normaliser(x); noter(); }
         if (tx && tx.length && confirm('Ajouter ' + (tx.length > 1 ? 'les ' + tx.length + ' textes' : 'le texte') + ' du fichier à cet appareil ? Si un texte existe déjà ici, la version la plus récente est gardée.')){
           tx.forEach(function(n){
@@ -1617,11 +1972,15 @@ var ACTIONS = {
     i.click();
   },
   effacer: function(){
-    if (!confirm('Effacer tes coches sur cet appareil ? C’est définitif. Tes textes à copier sont conservés.')) return;
+    if (!confirm('Effacer tes coches sur cet appareil ? C’est définitif. Tes textes à copier et l’avancement des candidatures sont conservés.')) return;
     E = normaliser({}); noter(); rendre();
   },
   installer: function(){ if (invite){ invite.prompt(); invite = null; $('pl-inst').hidden = true; } }
 };
+document.addEventListener('input', function(ev){
+  var t = ev.target; if (!F || !t) return;
+  if (t.id === 'sv-note') F.brNote = t.value; else if (t.id === 'sv-etape') F.brEtape = t.value;
+});
 document.addEventListener('click', function(ev){
   var b = ev.target.closest ? ev.target.closest('[data-a]') : null;
   if (!b) return;
@@ -1662,7 +2021,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) (function(){
   tete.addEventListener('touchstart', function(e){ y0 = e.touches[0].clientY; }, {passive: true});
   tete.addEventListener('touchend', function(e){ if (y0 != null && e.changedTouches[0].clientY - y0 > 60) fermer(); y0 = null; }, {passive: true});
 })();
-if (LARGE.addEventListener) LARGE.addEventListener('change', function(){ if (D && VUE === 'v-plus') rendre(); });
+if (LARGE.addEventListener) LARGE.addEventListener('change', function(){ if (D && (VUE === 'v-plus' || (VUE === 'v-agenda' && MODE === 'annee'))) rendre(); });
 
 /* ══ Chargement ══ */
 function telecharger(){
@@ -1685,7 +2044,7 @@ function tic(){
   if (a !== AUJ){ if (JOUR === AUJ) JOUR = a; AUJ = a; PASSE = false; SEM = semaineCourante(); rendre(); }
   else if (VUE === 'v-jour' && JOUR === AUJ && !FE.open) peindre(rJour);
 }
-charger(); chargerTextes(); rNav();
+charger(); chargerTextes(); chargerSuivi(); chargerSolde(); rNav();
 telecharger().catch(panne);
 setInterval(tic, 30000);
 document.addEventListener('visibilitychange', function(){
@@ -1696,6 +2055,8 @@ document.addEventListener('visibilitychange', function(){
 addEventListener('storage', function(e){
   if (e.key === 'cap27'){ charger(); rendre(); }
   else if (e.key === 'cap27-textes'){ chargerTextes(); rendre(); }
+  else if (e.key === 'cap27-suivi'){ chargerSuivi(); rendre(); }
+  else if (e.key === 'cap27-conges'){ chargerSolde(); rendre(); }
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
