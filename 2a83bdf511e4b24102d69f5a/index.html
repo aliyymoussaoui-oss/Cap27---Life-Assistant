@@ -8,220 +8,293 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cap 27">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <title>Cap 27</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
 <style>
-/* ── Jetons. Sept tailles de texte, sept espacements (base 4), une teinte d’accent.
-      Les couleurs de catégorie partagent clarté et saturation : seule la teinte change. ── */
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   CAP 27 — DIRECTION ARTISTIQUE « CARNET DE BORD »
+
+   INTENTION. Un carnet de bord qu’on ouvre chaque matin : du papier, de l’encre, une seule couleur de
+   signature. L’app range une vie chargée ; elle doit donc être calme. La hiérarchie vient de la
+   typographie et des filets, pas des boîtes : peu de cartes, et jamais deux blocs importants qui se
+   ressemblent (le « maintenant » est un bloc d’encre, le plancher deux touches, la journée un fil).
+
+   PALETTE (rôle → jeton, clair / sombre).
+     papier      fond de page                 --papier    #F4F1EA / #0E1116
+     feuille     surfaces posées              --feuille   #FFFDF8 / #171B22
+     creux       champs, pistes, pressé       --creux     #E9E5DA / #232934
+     encre       texte principal              --encre     #161B26 / #ECE8DF
+     encre 2     texte secondaire (AA)        --t2        #535A68 / #A9AFBA
+     encre 3     décor, désactivé             --t3        #858B97 / #6F7683
+     filets      séparations                  --trait, --trait-fort
+     CAP         signature : actions, liens,  --cap       #1D3F94 / #A3B9FF   (bleu de Prusse)
+                 sélection, onglet actif      --cap-fond  #E2E8F8 / #1A2547
+     BALISE      l’instant présent, et lui    --balise    #E8A317 / #F2B544   (safran)
+                 seul : filet « maintenant », aujourd’hui, progression. Jamais du texte.
+     bloc        le panneau « maintenant »    --bloc      #16213D / #1B2647
+     états       --vert (fait, couvert) · --orange (bientôt, à poser) · --rouge (urgent, erreur)
+
+   COULEURS FONCTIONNELLES. Une famille = une teinte, partout (points, barres, pastilles, icônes) :
+   même clarté et même saturation, seule la teinte change (oklch). Elles suivent le calendrier
+   officiel de la vue Année : IUT sarcelle, entreprise vert menthe, candidatures indigo, portes
+   ouvertes et salons orange, congés bleu, finances ocre, iCloud vert olive, ajouté dans l’app
+   orange brûlé, santé rose, trains bleu acier. La grille de l’année garde, elle, les couleurs
+   exactes du calendrier universitaire, sur papier blanc dans les deux thèmes.
+
+   TYPOGRAPHIE. Polices système : SF Pro (Apple), Segoe UI Variable (Windows). Sept corps :
+   12 · 13 · 15 · 17 · 20 · 24 · 32. Titres serrés (−0,02em), graisse 700. Surtitres et titres de
+   section en petites capitales espacées (12–13, 700, +0,07em). Chiffres tabulaires partout où ils
+   s’alignent (.num).
+
+   ESPACEMENTS base 4 : 4 · 8 · 12 · 16 · 24 · 32 · 48.   RAYONS : 6 (étiquettes) · 10 (boutons,
+   champs) · 14 (groupes) · 20 (bloc « maintenant », feuilles).
+   OMBRES : aucune sur les groupes (un filet suffit) ; une seule, douce, pour ce qui flotte.
+   ICÔNES : SVG en ligne, grille de 24, trait de 1,75, bouts ronds. Aucun émoji d’interface.
+   MOUVEMENT : 120 ms au toucher, 200–280 ms pour une feuille, rien si « réduire les animations ».
+   TACTILE : toute cible fait au moins 44 px. Contrastes AA dans les deux thèmes.
+
+   ÉCRANS. iPhone : barre d’onglets en bas (zone du pouce), feuilles qui montent. iPad : rail à
+   gauche, liste au centre, détail arrimé à droite. PC : barre latérale détaillée, largeur de
+   lecture bornée, détail arrimé à droite.
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
 :root{
   color-scheme:light dark;
-  --fond:#f5f4f0; --surface:#fff; --creux:#eceae4; --encre:#1b1b19; --t2:#5d5c57; --t3:#8b8a84;
-  --trait:rgba(27,27,25,.1); --trait-fort:rgba(27,27,25,.2);
-  --accent:#2747c7; --sur-accent:#fff; --accent-fond:#e8ecfb;
-  --rouge:#b3261e; --orange:#9a4a00; --vert:#1a7338;
-  --cl:.52; --cc:.13;
-  --barre:rgba(245,244,240,.88);
-  --ombre:0 1px 2px rgba(27,27,25,.05),0 6px 20px rgba(27,27,25,.05);
+  --papier:#F4F1EA; --feuille:#FFFDF8; --creux:#E9E5DA; --encre:#161B26; --t2:#535A68; --t3:#858B97;
+  --trait:rgba(22,27,38,.11); --trait-fort:rgba(22,27,38,.24);
+  --cap:#1D3F94; --sur-cap:#fff; --cap-fond:#E2E8F8;
+  --balise:#E8A317;
+  --bloc:#16213D; --sur-bloc:#F6F3EC; --sur-bloc-2:rgba(246,243,236,.74); --trait-bloc:rgba(246,243,236,.16);
+  --rouge:#B3261E; --orange:#8F4A06; --vert:#1C6B3A;
+  --cl:.5; --cc:.125;
+  --barre:rgba(244,241,234,.9);
+  --ombre:0 1px 2px rgba(22,27,38,.06),0 12px 32px rgba(22,27,38,.10);
   --f1:.75rem; --f2:.8125rem; --f3:.9375rem; --f4:1.0625rem; --f5:1.25rem; --f6:1.5rem; --f7:2rem;
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px;
-  --police:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --r1:6px; --r2:10px; --r3:14px; --r4:20px;
+  --police:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;
+  --titre:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Roboto,sans-serif;
+  --nav:58px; --rail:0px; --detail:0px;
+  /* compatibilité : anciens noms encore cités dans le script */
+  --fond:var(--papier); --surface:var(--feuille); --accent:var(--cap); --sur-accent:var(--sur-cap); --accent-fond:var(--cap-fond);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --fond:#111110; --surface:#1b1b19; --creux:#282825; --encre:#f2f1ed; --t2:#a9a7a0; --t3:#77766f;
-    --trait:rgba(255,255,255,.09); --trait-fort:rgba(255,255,255,.2);
-    --accent:#9db0ff; --sur-accent:#0f1222; --accent-fond:#1f2543;
-    --rouge:#ff8a80; --orange:#ffb26b; --vert:#6fd38a;
+    --papier:#0E1116; --feuille:#171B22; --creux:#232934; --encre:#ECE8DF; --t2:#A9AFBA; --t3:#6F7683;
+    --trait:rgba(236,232,223,.10); --trait-fort:rgba(236,232,223,.24);
+    --cap:#A3B9FF; --sur-cap:#0B1430; --cap-fond:#1A2547;
+    --balise:#F2B544;
+    --bloc:#1B2647; --trait-bloc:rgba(236,232,223,.14);
+    --rouge:#FF8E85; --orange:#FFB870; --vert:#74D495;
     --cl:.8; --cc:.11;
-    --barre:rgba(17,17,16,.88);
-    --ombre:none;
+    --barre:rgba(14,17,22,.9);
+    --ombre:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5);
   }
-  #feuille{--fond:#1b1b19; --surface:#272724; --creux:#343431}
+  #feuille{--feuille:#1F242D; --creux:#2B313D}
 }
+/* une famille = une teinte */
 [data-c]{--h:90; --k:var(--cc); --c:oklch(var(--cl) var(--k) var(--h))}
-[data-c=sante]{--h:25} [data-c=velo]{--h:55} [data-c=repas]{--h:80; --k:.09} [data-c=argent]{--h:135}
-[data-c=fac]{--h:158} [data-c=foi]{--h:188} [data-c=voyage]{--h:210} [data-c=train]{--h:232}
-[data-c=etude]{--h:255} [data-c=usine]{--h:282} [data-c=ecole]{--h:312} [data-c=studio]{--h:352}
-[data-c=permis]{--h:250; --k:.05} [data-c=sommeil],[data-c=autre]{--k:.012}
-[data-c=icloud]{--h:110; --k:.17} [data-c=perso]{--h:40; --k:.16}
+[data-c=sante]{--h:12} [data-c=perso]{--h:45; --k:.15} [data-c=jpo]{--h:58; --k:.15} [data-c=repas]{--h:78; --k:.08}
+[data-c=argent]{--h:95} [data-c=icloud]{--h:125; --k:.15} [data-c=usine]{--h:152} [data-c=fac]{--h:186}
+[data-c=foi]{--h:212} [data-c=train],[data-c=voyage]{--h:236} [data-c=conges]{--h:250} [data-c=ecole],[data-c=etude]{--h:276}
+[data-c=studio]{--h:335} [data-c=velo]{--h:30} [data-c=permis]{--h:250; --k:.05} [data-c=sommeil],[data-c=autre]{--k:.014}
+[data-c=alerte]{--c:var(--rouge)}
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%;font-size:100%}
-body{background:var(--fond);color:var(--encre);font:var(--f4)/1.35 var(--police);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(60px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
-  -webkit-font-smoothing:antialiased}
+body{background:var(--papier);color:var(--encre);font:var(--f4)/1.4 var(--police);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(var(--nav) + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;text-align:left}
-a{color:var(--accent);text-decoration:none}
-ul{list-style:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.grp :focus-visible,.tl :focus-visible,.ech :focus-visible{outline-offset:-2px}
+a{color:var(--cap);text-decoration:none}
+ul,ol{list-style:none}
+:focus-visible{outline:2px solid var(--cap);outline-offset:2px;border-radius:4px}
+.grp :focus-visible,.tl :focus-visible,#nav :focus-visible{outline-offset:-2px}
 h1:focus{outline:none}
 .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 svg.ic{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ── pages ── */
-.page{max-width:640px;margin:0 auto;padding:0 var(--e4) var(--e6)}
+/* ── pages, en-têtes ── */
+main{display:block;container:page / inline-size}
+.page{max-width:680px;margin:0 auto;padding:0 var(--e4) var(--e6)}
+.col{max-width:760px}
 section{display:none}
 section.on{display:block}
 .tete{display:flex;align-items:flex-start;gap:var(--e3);padding:var(--e5) 0 var(--e4)}
 .tete .tt{flex:1;min-width:0}
-.tete h1{font-size:var(--f6);line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.sur{font-size:var(--f1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.tete .sur{margin-bottom:2px}
+.tete h1{font:700 1.75rem/1.1 var(--titre);letter-spacing:-.025em;text-wrap:balance}
 .tete p{color:var(--t2);font-size:var(--f3);margin-top:var(--e1)}
-.tete .nv{flex:none;display:flex;gap:var(--e1);margin:-6px -6px 0 0}
-.h2{display:flex;align-items:baseline;justify-content:space-between;gap:var(--e3);margin:var(--e5) 0 var(--e2)}
-.h2 h2{font-size:var(--f4);font-weight:600;letter-spacing:-.005em}
+.tete .nv{flex:none;display:flex;gap:var(--e1);margin:-2px -8px 0 0}
+.tete .ligne{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--e3);margin-top:2px}
+.h2{display:flex;align-items:baseline;justify-content:space-between;gap:var(--e3);margin:var(--e6) 0 var(--e2);padding:0 2px}
+.h2 h2{font-size:var(--f2);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t2)}
 .h2 span{font-size:var(--f2);color:var(--t2);text-align:right}
-.pied{font-size:var(--f2);line-height:1.4;color:var(--t2);margin-top:var(--e2)}
-.vide{font-size:var(--f3);color:var(--t2);padding:var(--e4)}
-.vide .btn{display:flex;margin-top:var(--e3);color:var(--encre)}
+.pied{font-size:var(--f2);line-height:1.45;color:var(--t2);margin-top:var(--e2);padding:0 2px}
+.vide{font-size:var(--f3);line-height:1.45;color:var(--t2);padding:var(--e5) var(--e4);text-align:center;text-wrap:balance}
+.vide::before{content:"";display:block;width:26px;height:26px;margin:0 auto var(--e2);border:1.75px dashed var(--t3);border-radius:50%}
+.vide .btn{display:flex;margin:var(--e3) auto 0;color:var(--encre);max-width:220px}
 
-/* ── listes ── */
-.grp{background:var(--surface);border-radius:14px;overflow:hidden}
+/* ── groupes et lignes ── */
+.grp{background:var(--feuille);border:1px solid var(--trait);border-radius:var(--r3);overflow:hidden}
 .grp > * + *{border-top:1px solid var(--trait)}
 .lg{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:52px;padding:var(--e2) var(--e4)}
-button.lg,a.lg,.cr-m,.jr,.info,.ib{transition:background-color .12s}
+button.lg,a.lg,.cr-m,.jr,.info,.ib,.lm{transition:background-color .12s}
 button.lg:active,a.lg:active,button.cr-m:active,.jr:active{background:var(--creux)}
 a.lg{color:inherit}
 .tx{flex:1;min-width:0}
-.tx b{display:block;font-weight:500;overflow-wrap:anywhere}
-.tx > span{display:block;font-size:var(--f2);color:var(--t2);margin-top:1px;overflow-wrap:anywhere}
+.tx b{display:block;font-weight:600;overflow-wrap:anywhere}
+.tx > span{display:block;font-size:var(--f2);line-height:1.4;color:var(--t2);margin-top:1px;overflow-wrap:anywhere}
 .tx > .et{margin:0 0 1px}
+.tx > .sur{font-size:.6875rem;letter-spacing:.06em;margin:0 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dr{flex:none;font-size:var(--f2);color:var(--t2);text-align:right}
-.dr b{display:block;color:var(--encre);font-weight:600;font-size:var(--f3)}
+.dr b{display:block;color:var(--encre);font-weight:700;font-size:var(--f3)}
 .dr.alerte b{color:var(--rouge)} .dr.vite b{color:var(--orange)}
 .quand{flex:none;width:92px;font-size:var(--f3);color:var(--t2);white-space:nowrap}
 .quand.court{width:60px}
 .chev{width:8px;height:14px;color:var(--t3)}
-.pt{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--t3))}
+.pt{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c,var(--t3))}
 .rond{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
-  border:1.75px solid var(--c,var(--accent));background:var(--bg,var(--surface));transition:background-color .12s}
-.rond svg{width:14px;height:14px;color:var(--surface);opacity:0;stroke-width:2.2}
-.fait > .rond,.fait .mk > .rond{background:var(--c,var(--accent))}
+  border:1.75px solid var(--c,var(--cap));background:var(--bg,var(--feuille));transition:background-color .12s}
+.rond svg{width:14px;height:14px;color:var(--feuille);opacity:0;stroke-width:2.2}
+.fait > .rond,.fait .mk > .rond{background:var(--c,var(--cap))}
 .fait > .rond svg,.fait .mk > .rond svg{opacity:1}
-.fait .tx b{color:var(--t2)}
-.tag{display:inline-block;font-size:var(--f2);font-weight:500;padding:2px var(--e2);border-radius:6px;background:var(--creux);color:var(--t2)}
-.tag.vert{color:var(--vert)} .tag.orange{color:var(--orange)} .tag.rouge{color:var(--rouge)}
+.fait .tx b{color:var(--t2);font-weight:500}
+.tag{display:inline-block;font-size:var(--f1);font-weight:600;letter-spacing:.01em;padding:2px 7px;border-radius:var(--r1);background:var(--creux);color:var(--t2)}
+.tag.vert{color:var(--vert);background:color-mix(in oklab,var(--vert) 12%,var(--feuille))}
+.tag.orange{color:var(--orange);background:color-mix(in oklab,var(--orange) 13%,var(--feuille))}
+.tag.rouge{color:var(--rouge);background:color-mix(in oklab,var(--rouge) 12%,var(--feuille))}
 .barre{display:block;height:4px;border-radius:2px;background:var(--creux);overflow:hidden;margin-top:6px}
-.barre i{display:block;height:100%;background:var(--c,var(--accent))}
+.barre i{display:block;height:100%;border-radius:2px;background:var(--c,var(--cap))}
+/* la pastille d’icône : la famille se lit à la teinte et au dessin */
+.bi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r2);
+  background:color-mix(in oklab,var(--c,var(--t2)) 14%,var(--feuille));color:var(--c,var(--t2))}
+.bi svg{width:19px;height:19px}
 
 /* ── boutons ── */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--e4);border-radius:10px;
-  background:var(--creux);font-size:var(--f3);font-weight:500;text-align:center;transition:background-color .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:44px;padding:0 var(--e4);border-radius:var(--r2);
+  background:var(--creux);color:var(--encre);font-size:var(--f3);font-weight:600;text-align:center;transition:background-color .12s}
 .btn:active{background:var(--trait-fort)}
-.btn.plein{background:var(--accent);color:var(--sur-accent);font-weight:600}
+.btn.plein{background:var(--cap);color:var(--sur-cap)}
 .btn.plein:active{opacity:.85}
 .btn.danger{color:var(--rouge)}
 .btn.large{display:flex;width:100%;min-height:48px;font-size:var(--f4)}
+.btn svg{width:18px;height:18px}
 .rangee{display:flex;gap:var(--e2);flex-wrap:wrap}
 .rangee .btn{flex:1}
 .ib{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--t2)}
 .ib:active{background:var(--creux)}
 .ib svg{width:20px;height:20px}
-.lien{display:inline-flex;align-items:center;min-height:44px;margin-bottom:calc(-1 * var(--e2));color:var(--accent);font-size:var(--f3);font-weight:500}
-.seg{display:inline-flex;background:var(--creux);border-radius:10px;padding:2px;margin-bottom:var(--e4)}
-.seg button{min-height:44px;min-width:104px;padding:0 var(--e4);border-radius:8px;font-size:var(--f3);font-weight:500;text-align:center;color:var(--t2)}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--encre);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.lien{display:inline-flex;align-items:center;min-height:44px;color:var(--cap);font-size:var(--f3);font-weight:600}
+.seg{display:inline-flex;background:var(--creux);border-radius:12px;padding:3px;margin-bottom:var(--e4);max-width:100%}
+.seg button{min-height:44px;min-width:104px;padding:0 var(--e4);border-radius:9px;font-size:var(--f3);font-weight:500;text-align:center;color:var(--t2);
+  transition:background-color .12s,color .12s}
+.seg button[aria-pressed=true]{background:var(--feuille);color:var(--encre);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.seg.trois{display:flex}
+.seg.trois button{flex:1;min-width:0;padding:0 var(--e1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bascule{flex:none;width:48px;height:28px;border-radius:14px;background:var(--t3);position:relative;transition:background-color .15s}
 .bascule::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:translate .15s}
-[aria-checked=true] > .bascule{background:var(--accent)}
-[aria-checked=true] > .bascule::after{translate:20px 0;background:var(--sur-accent)}
+[aria-checked=true] > .bascule{background:var(--cap)}
+[aria-checked=true] > .bascule::after{translate:20px 0;background:var(--sur-cap)}
 
-/* ── maintenant ── */
-.now{background:var(--surface);border-radius:16px;padding:var(--e4) var(--e4) var(--e1);box-shadow:var(--ombre)}
-.now-h{display:flex;align-items:center;gap:var(--e2);font-size:var(--f2);color:var(--t2)}
-.now-h b{font-weight:600;color:var(--encre)}
-.now-h .num{margin-left:auto}
-.now-t{font-size:var(--f6);line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-top:var(--e2);overflow-wrap:anywhere;text-wrap:balance}
-.now-s{font-size:var(--f3);color:var(--t2);margin-top:var(--e1)}
-.prog{height:4px;border-radius:2px;background:var(--creux);margin-top:var(--e3);overflow:hidden}
-.prog i{display:block;height:100%;background:var(--c,var(--accent));border-radius:2px}
-.now-n{margin-top:var(--e3);border-top:1px solid var(--trait)}
+/* ── maintenant : le bloc d’encre ── */
+.now{background:var(--bloc);color:var(--sur-bloc);border-radius:var(--r4);padding:var(--e4) var(--e4) var(--e1);--cl:.82;--cc:.12;position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;top:0;left:var(--e4);width:28px;height:4px;border-radius:0 0 3px 3px;background:var(--balise)}
+.now-h{display:flex;align-items:center;gap:var(--e2);padding-top:var(--e2);font-size:var(--f1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sur-bloc-2)}
+.now-h b{font-weight:700;color:var(--sur-bloc)}
+.now-h .num{margin-left:auto;letter-spacing:0;text-transform:none;font-size:var(--f2);font-weight:500}
+.now-t{font:700 var(--f6)/1.15 var(--titre);letter-spacing:-.02em;margin-top:var(--e2);overflow-wrap:anywhere;text-wrap:balance}
+.now-s{font-size:var(--f3);color:var(--sur-bloc-2);margin-top:var(--e1)}
+.prog{height:4px;border-radius:2px;background:var(--trait-bloc);margin-top:var(--e3);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--balise);border-radius:2px}
+.now-n{margin-top:var(--e3);border-top:1px solid var(--trait-bloc)}
 .now-n li{display:flex;align-items:center;gap:var(--e3);min-height:44px;font-size:var(--f3)}
-.now-n li + li{border-top:1px solid var(--trait)}
-.now-n .h{flex:none;width:44px;color:var(--t2)}
+.now-n li + li{border-top:1px solid var(--trait-bloc)}
+.now-n .h{flex:none;width:44px;color:var(--sur-bloc-2)}
 .now-n .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.now-n .d{flex:none;font-size:var(--f2);color:var(--t2)}
+.now-n .d{flex:none;font-size:var(--f2);color:var(--sur-bloc-2)}
 .now-fin{height:var(--e3)}
+.now.calme{background:var(--feuille);color:var(--encre);border:1px solid var(--trait);--cl:inherit;--sur-bloc:var(--encre);--sur-bloc-2:var(--t2);--trait-bloc:var(--trait)}
+.now.calme::after{background:var(--t3)}
 
-/* ── plancher ── */
+/* ── plancher : deux touches ── */
 .pl-c{container-type:inline-size}
 .pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}
-.pl-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:var(--e3) 2px;border-radius:12px;
-  background:var(--surface);font-size:var(--f2);font-weight:500;text-align:center;--bg:var(--surface);transition:background-color .12s}
+.pl-b{display:flex;align-items:center;gap:var(--e3);min-height:64px;padding:var(--e3) var(--e4);border-radius:var(--r3);border:1px solid var(--trait);
+  background:var(--feuille);font-size:var(--f3);font-weight:600;--bg:var(--feuille);transition:background-color .12s,border-color .12s}
 .pl-b:active{background:var(--creux)}
 .pl-b .rond{width:30px;height:30px}
 .pl-b .rond svg{width:17px;height:17px}
-.pl-b small{font-size:var(--f1);font-weight:400;color:var(--t2)}
+.pl-b span.lb{flex:1;min-width:0}
+.pl-b small{display:block;font-size:var(--f1);font-weight:500;color:var(--t2)}
 .pl-b small:empty{display:none}
-.tl > .plus-l{position:relative;z-index:1;background:var(--surface);margin-bottom:var(--e2)}
-
-/* ── échéances ── */
-.ech{margin-top:var(--e4)}
-.ech .lg{padding:var(--e2) 0;min-height:56px;border-top:1px solid var(--trait)}
-.ech .lg:last-child{border-bottom:1px solid var(--trait)}
+.pl-b.fait{background:color-mix(in oklab,var(--c) 10%,var(--feuille));border-color:color-mix(in oklab,var(--c) 35%,var(--feuille));--bg:transparent}
 
 /* ── ligne de temps ── */
-.tl{position:relative;background:var(--surface);border-radius:16px;overflow:hidden;padding:var(--e2) 0;--bg:var(--surface)}
+.tl{position:relative;background:var(--feuille);border:1px solid var(--trait);border-radius:var(--r3);overflow:hidden;padding:var(--e2) 0;--bg:var(--feuille)}
 .tl::before{content:"";position:absolute;top:var(--e5);bottom:var(--e5);left:81.5px;width:1px;background:var(--trait-fort)}
+.tl > .plus-l{position:relative;z-index:1;background:var(--feuille);margin-bottom:var(--e2)}
 .cr{display:flex;align-items:stretch;background:var(--bg)}
 .cr-m{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e3);min-height:48px;padding:6px var(--e3)}
 .hh{flex:none;width:46px;text-align:right;font-size:var(--f3);line-height:1.2}
-.hh b{display:block;font-weight:600}
+.hh b{display:block;font-weight:700}
 .hh i{display:block;font-style:normal;font-size:var(--f1);color:var(--t2)}
 .mk{flex:none;display:grid;place-items:center;width:24px;position:relative;z-index:1}
 .mk .pt{box-shadow:0 0 0 4px var(--bg)}
+.cr .tx b{font-weight:500}
 .cr .du{flex:none;font-size:var(--f2);color:var(--t2)}
 .cr.passe .hh b,.cr.passe .tx b{color:var(--t2);font-weight:400}
-.cr.encours{--bg:var(--accent-fond)}
+.cr.encours{--bg:var(--cap-fond)}
 .cr.encours .tx b{font-weight:700}
-.cr.encours .hh b{color:var(--accent)}
+.cr.encours .hh b{color:var(--cap)}
 .info{flex:none;display:grid;place-items:center;width:44px;color:var(--t2)}
 .info:active{background:var(--creux)}
 .info svg{width:20px;height:20px}
 .cr-m > .chev{margin-right:var(--e1)}
-.bloc{--bg:color-mix(in oklab,var(--c) 7%,var(--surface));background:var(--bg);box-shadow:inset 3px 0 var(--c)}
+.bloc{--bg:color-mix(in oklab,var(--c) 8%,var(--feuille));background:var(--bg);box-shadow:inset 3px 0 var(--c)}
 .mnt{position:relative;height:0;z-index:2;pointer-events:none}
-.mnt span{position:absolute;left:var(--e2);top:-10px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);
-  color:var(--sur-accent);font-size:var(--f1);font-weight:600;line-height:20px}
-.mnt::after{content:"";position:absolute;left:62px;right:var(--e3);top:-1px;height:2px;border-radius:1px;background:var(--accent)}
+.mnt span{position:absolute;left:var(--e2);top:-10px;height:20px;padding:0 6px;border-radius:10px;background:var(--balise);
+  color:#161B26;font-size:var(--f1);font-weight:700;line-height:20px}
+.mnt::after{content:"";position:absolute;left:62px;right:var(--e3);top:-1px;height:2px;border-radius:1px;background:var(--balise)}
 .trou{padding:var(--e1) var(--e3) var(--e3) 106px;font-size:var(--f1);color:var(--t2)}
-.plus-l{justify-content:center;color:var(--accent);font-size:var(--f3);font-weight:500;min-height:44px}
+.plus-l{justify-content:center;color:var(--cap);font-size:var(--f3);font-weight:600;min-height:44px}
 .jalons{margin-bottom:var(--e3)}
 
 /* ── semaine ── */
 .sem-c{container-type:inline-size}
 .jr{display:flex;align-items:flex-start;gap:var(--e3);width:100%;min-height:60px;padding:var(--e3) var(--e4);position:relative}
-.jr.sel{background:var(--accent-fond);box-shadow:inset 3px 0 var(--accent)}
+.jr.sel{background:var(--cap-fond);box-shadow:inset 3px 0 var(--cap)}
 .jd{flex:none;width:40px;text-align:center}
-.jd span{display:block;font-size:var(--f1);color:var(--t2)}
-.jd b{display:grid;place-items:center;width:32px;height:32px;margin:2px auto 0;border-radius:50%;font-size:var(--f4);font-weight:600}
-.jr.auj .jd b{background:var(--accent);color:var(--sur-accent)}
+.jd span{display:block;font-size:var(--f1);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t2)}
+.jd b{display:grid;place-items:center;width:32px;height:32px;margin:2px auto 0;border-radius:50%;font-size:var(--f4);font-weight:700}
+.jr.auj .jd b{background:var(--balise);color:#161B26}
 .ji{flex:1;min-width:0;display:grid;gap:2px;padding-top:var(--e1)}
 .li{display:flex;align-items:baseline;gap:var(--e2);font-size:var(--f3);line-height:1.35;min-width:0}
-.li .pt{translate:0 -1px}
+.li .pt{translate:0 -1px;width:8px;height:8px}
 .li .h{flex:none;width:40px;color:var(--t2)}
 .li .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li.rien{color:var(--t2)}
 .reste{font-size:var(--f2);color:var(--t2);padding-left:var(--e4)}
 .pts{flex:none;display:flex;gap:3px;padding-top:var(--e3)}
 .pts i{width:6px;height:6px;border-radius:50%;border:1px solid var(--t3)}
-.pts i.ok{background:var(--accent);border-color:var(--accent)}
+.pts i.ok{background:var(--cap);border-color:var(--cap)}
 @container (min-width:880px){
-  .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--e2);background:none;border-radius:0;overflow:visible}
+  .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--e2);background:none;border:0;border-radius:0;overflow:visible}
   .sem > * + *{border-top:0}
-  .sem .jr{flex-direction:column;align-items:stretch;gap:var(--e3);min-height:200px;padding:var(--e3);border-radius:12px;background:var(--surface)}
+  .sem .jr{flex-direction:column;align-items:stretch;gap:var(--e3);min-height:200px;padding:var(--e3);border-radius:var(--r3);background:var(--feuille);border:1px solid var(--trait)}
+  .sem .jr.sel{box-shadow:inset 0 3px var(--cap);background:var(--feuille)}
   .sem .jr:active{background:var(--creux)}
   .sem .jd{display:flex;align-items:center;gap:var(--e2);width:auto;text-align:left}
   .sem .jd b{margin:0;order:-1}
-  .sem .jd span{font-size:var(--f2)}
+  .sem .jd span{font-size:var(--f1)}
   .sem .ji{align-content:start;gap:var(--e2);padding:0}
   .sem .li{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:var(--e2);font-size:var(--f2)}
   .sem .li .pt{translate:0 5px}
@@ -232,91 +305,125 @@ a.lg{color:inherit}
 }
 .macros{display:grid;gap:0 var(--e5);grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));align-items:start}
 
+/* ── tableau de bord d’Aujourd’hui ── */
+.tdb{display:grid;gap:var(--e2) var(--e5);grid-template-columns:minmax(0,1fr);align-items:start}
+.tdb > div > :first-child,.tdb > div > :first-child > .h2:first-child{margin-top:0}
+#c-b > .h2:first-child,#c-c > .h2:first-child{margin-top:var(--e5)}
+@container page (min-width:700px){
+  .tdb{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--e5)}
+  #c-a{grid-column:1;grid-row:1} #c-b{grid-column:2;grid-row:1} #c-c{grid-column:1 / -1;grid-row:2}
+  #c-b > .h2:first-child,#c-c > .h2:first-child{margin-top:0}
+}
+@container page (min-width:1120px){
+  .tdb{grid-template-columns:minmax(0,10fr) minmax(0,12fr) minmax(0,9fr);gap:var(--e6)}
+  #c-a,#c-b,#c-c{grid-row:1;grid-column:auto}
+}
+@container page (min-width:700px){ .page{padding:0 var(--e5) var(--e7)} .tete{padding-top:var(--e6)} .tete h1{font-size:var(--f7)} }
+
 /* ── suivi ── */
 .pans{display:grid;gap:var(--e5);grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start}
+.pans > div > .h2:first-child{margin-top:0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--e4) var(--e2) var(--e3)}
 .stats div{text-align:center}
-.stats b{display:block;font-size:var(--f6);font-weight:700;letter-spacing:-.02em}
+.stats b{display:block;font:700 var(--f6)/1.2 var(--titre);letter-spacing:-.02em}
 .stats span{display:block;font-size:var(--f2);color:var(--t2);margin-top:1px}
 .frise{display:flex;gap:var(--e1);align-items:flex-end;padding:var(--e3) var(--e4)}
 .frise div{flex:1;text-align:center;font-size:var(--f1);color:var(--t2)}
 .frise i{display:block;border-radius:3px;background:var(--trait-fort);margin-bottom:var(--e1)}
-.frise i.p{background:color-mix(in oklab,var(--accent) 50%,var(--surface))} .frise i.t{background:var(--accent)}
-.frise div.auj{color:var(--encre);font-weight:600}
+.frise i.p{background:color-mix(in oklab,var(--cap) 45%,var(--feuille))} .frise i.t{background:var(--cap)}
+.frise div.auj{color:var(--encre);font-weight:700}
 
 /* ── planches ── */
 .pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--e3)}
-.plc{display:block;border-radius:12px;overflow:hidden;background:var(--surface);color:inherit}
+.plc{display:block;border-radius:var(--r3);overflow:hidden;background:var(--feuille);border:1px solid var(--trait);color:inherit}
 .plc:active{opacity:.8}
 .plc img,.plc .pdf{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:var(--creux)}
-.plc .pdf{display:grid;place-items:center;font-size:var(--f2);font-weight:600;color:var(--t2)}
-.plc span{display:block;padding:var(--e2) var(--e3);font-size:var(--f2);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plc .pdf{display:grid;place-items:center;font-size:var(--f2);font-weight:700;letter-spacing:.08em;color:var(--t2)}
+.plc span{display:block;padding:var(--e2) var(--e3);font-size:var(--f2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 kbd{display:inline-block;min-width:22px;padding:1px 5px;border:1px solid var(--trait-fort);border-radius:5px;font:inherit;font-size:var(--f1);text-align:center;color:var(--t2)}
+.long{font-size:var(--f3);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--e4)}
 
-.long{font-size:var(--f3);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--e4)}
-
-/* ── textes à copier ── */
+/* ── textes à copier, champs ── */
 .lg.mix{padding:0;align-items:stretch}
-.lm{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) var(--e2) var(--e2) var(--e4);transition:background-color .12s}
+.lm{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) var(--e2) var(--e2) var(--e4)}
 .lm:active{background:var(--creux)}
 .une{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp{flex:none;align-self:center;min-width:80px;margin-right:var(--e3);padding:0 var(--e3);color:var(--accent);font-weight:600}
+.cp{flex:none;align-self:center;min-width:80px;margin-right:var(--e3);padding:0 var(--e3);color:var(--cap);font-weight:700}
 .cp.ok{color:var(--vert)}
 .chp{display:block;margin-bottom:var(--e3)}
-.chp > span{display:flex;justify-content:space-between;gap:var(--e3);font-size:var(--f2);color:var(--t2);margin-bottom:var(--e1)}
-.chp input,.chp select,.chp textarea{display:block;width:100%;min-height:48px;padding:var(--e3);border:1px solid var(--t3);border-radius:10px;
-  background:var(--surface);font-size:var(--f4);line-height:1.45}
+.chp > span{display:flex;justify-content:space-between;gap:var(--e3);font-size:var(--f2);font-weight:600;color:var(--t2);margin-bottom:var(--e1)}
+.chp input,.chp select,.chp textarea{display:block;width:100%;min-height:48px;padding:var(--e3);border:1px solid var(--trait-fort);border-radius:var(--r2);
+  background:var(--feuille);font-size:var(--f4);line-height:1.45;transition:border-color .12s}
+.chp input:hover,.chp select:hover,.chp textarea:hover{border-color:var(--t3)}
 .chp textarea{min-height:220px;resize:vertical}
-.chp input:focus-visible,.chp select:focus-visible,.chp textarea:focus-visible{outline-offset:0}
+.chp input:focus-visible,.chp select:focus-visible,.chp textarea:focus-visible{outline-offset:0;border-color:var(--cap)}
+::placeholder{color:var(--t2);opacity:.85}
 .idees{display:flex;flex-wrap:wrap;gap:var(--e2)}
-/* ── banque d'exercices : trois segments sur 390 px, filtres en pastilles ── */
-.seg.trois{display:flex}
-.seg.trois button{flex:1;min-width:0;padding:0 var(--e2)}
 .bq-f{display:flex;flex-wrap:wrap;gap:var(--e2);margin-bottom:var(--e3)}
 .bq-f .an-f[aria-pressed=false]{text-decoration:none}
+.pied + .bq-f{margin-top:var(--e4)}
 .chemin{font-size:var(--f2);line-height:1.45;color:var(--t2);margin-top:var(--e3);overflow-wrap:anywhere}
-.chemin b{font-weight:500;color:var(--encre)}
+.chemin b{font-weight:600;color:var(--encre)}
+.sv-aj{display:flex;gap:var(--e2);margin-top:var(--e2)}
+.sv-aj input{flex:1;min-width:0;min-height:44px;padding:0 var(--e3);border:1px solid var(--trait-fort);border-radius:var(--r2);background:var(--feuille)}
+.sv-note{white-space:pre-wrap}
+.neg{color:var(--rouge)}
 
 /* ── portes ouvertes : l’état se lit au mot et à la forme du point, pas à la seule couleur ── */
 .pastille{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px var(--e2);border-radius:999px;background:var(--creux);
-  color:var(--encre);font-size:var(--f2);font-weight:500;white-space:nowrap;vertical-align:middle}
+  color:var(--encre);font-size:var(--f1);font-weight:600;white-space:nowrap;vertical-align:middle}
 .pastille::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--vert)}
 .pastille.non::before{background:none;box-shadow:inset 0 0 0 2px var(--orange)}
-.tx > .po-l{margin-top:var(--e2);font-size:var(--f3);line-height:1.7;color:var(--encre)}
-.po-l strong{font-weight:600;white-space:nowrap}
+.tx > .po-l{margin-top:var(--e2);font-size:var(--f2);line-height:1.8;color:var(--encre)}
+.po-l strong{font-weight:700;white-space:nowrap}
 .po-l.rien,.po-l i{font-style:normal;color:var(--t2)}
-.po-l i{font-size:var(--f2)}
 .lg.po{align-items:flex-start;padding-top:var(--e3);padding-bottom:var(--e3)}
 .lg.po > .chev,.lg.po > .pastille,.lg.po > .dr{align-self:center}
-.quand b{display:block;font-weight:500;color:var(--encre)}
+.quand b{display:block;font-weight:600;color:var(--encre)}
 .quand i{display:block;font-style:normal;font-size:var(--f2);margin-top:1px}
 .tx > .po-m{margin-top:6px}
 .po-av{box-shadow:inset 3px 0 var(--orange)}
 .passee .tx b{color:var(--t2);font-weight:400}
 
-/* ── navigation ── */
+/* ── synchronisation : un point et une phrase, jamais plus ── */
+.sy{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;font-size:var(--f2);color:var(--t2);text-align:left}
+.sy i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--vert)}
+.sy span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy.attente i{background:none;box-shadow:inset 0 0 0 2px var(--orange)}
+.sy.cours i{background:var(--cap)}
+.sy.erreur{color:var(--rouge)} .sy.erreur i{background:var(--rouge);border-radius:2px}
+.dr .sy{justify-content:flex-end}
+.etapes{counter-reset:etape}
+.etapes .lg{align-items:flex-start;padding-top:var(--e3);padding-bottom:var(--e3);min-height:0}
+.etapes .lg::before{counter-increment:etape;content:counter(etape);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:var(--cap-fond);color:var(--cap);font-size:var(--f2);font-weight:700}
+.etapes .et{color:var(--encre);font-size:var(--f3);line-height:1.45}
+
+/* ── navigation : barre d’onglets en bas (iPhone) ── */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--barre);
   -webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);
   border-top:1px solid var(--trait);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   view-transition-name:nav}
-#nav button{flex:1;min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:var(--f1);font-weight:500;color:var(--t2);text-align:center}
-#nav button svg{width:24px;height:24px}
-#nav button[aria-current]{color:var(--accent);font-weight:600}
-#nav .marque,#nav .bas{display:none}
+#nav .lot{display:contents}
+#nav button.o{flex:1;min-width:0;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;
+  font-size:.6875rem;font-weight:600;color:var(--t2);text-align:center}
+#nav button.o svg{width:24px;height:24px}
+#nav button.o[aria-current]{color:var(--cap)}
+#nav button.o[aria-current]::before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--balise)}
+#nav .marque,#nav .bas,#nav .sous,#nav .gt{display:none}
 
-/* ── feuille ── */
+/* ── feuille (iPhone : elle monte du bas) ── */
 dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
-#feuille{position:fixed;inset:auto 0 0 0;width:100%;margin:0;max-height:90vh;max-height:90dvh;flex-direction:column;
-  background:var(--fond);border-radius:16px 16px 0 0;box-shadow:0 -4px 30px rgba(0,0,0,.2);overscroll-behavior:contain}
+#feuille{position:fixed;inset:auto 0 0 0;width:100%;margin:0;max-height:92vh;max-height:92dvh;flex-direction:column;
+  background:var(--papier);border-radius:var(--r4) var(--r4) 0 0;box-shadow:var(--ombre);overscroll-behavior:contain}
 #feuille[open]{display:flex}
-#feuille::backdrop{background:rgba(0,0,0,.42);overflow:hidden;overscroll-behavior:contain}
+#feuille::backdrop{background:rgba(10,13,20,.46);overflow:hidden;overscroll-behavior:contain}
 .f-tete{flex:none;display:flex;align-items:flex-start;gap:var(--e3);padding:var(--e2) var(--e2) var(--e3) var(--e4);position:relative}
 .f-tete::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--t3)}
 .f-tete div{flex:1;min-width:0;padding-top:var(--e4)}
-.f-tete h1{font-size:var(--f5);line-height:1.2;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.f-tete h1{font:700 var(--f5)/1.2 var(--titre);letter-spacing:-.015em;overflow-wrap:anywhere}
 .f-tete p{font-size:var(--f3);color:var(--t2);margin-top:2px}
-.f-tete button{flex:none;min-width:64px;height:44px;margin-top:var(--e2);padding:0 var(--e2);border-radius:10px;color:var(--accent);font-size:var(--f3);font-weight:600;text-align:center}
+.f-tete button{flex:none;min-width:64px;height:44px;margin-top:var(--e2);padding:0 var(--e2);border-radius:var(--r2);color:var(--cap);font-size:var(--f3);font-weight:700;text-align:center}
 .f-corps{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:2px var(--e4) calc(var(--e5) + env(safe-area-inset-bottom))}
 .f-corps .h2{margin-top:var(--e5)}
@@ -325,12 +432,13 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 /* ── mouvement : seulement si l’utilisateur ne l’a pas réduit ── */
 @media (prefers-reduced-motion:no-preference){
   .pl-b:active,.btn:active{scale:.97}
-  .pl-b,.btn{transition:background-color .12s,scale .12s}
+  .pl-b,.btn{transition:background-color .12s,border-color .12s,scale .12s}
   .pop .rond{animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
   .pop .rond path{stroke-dasharray:16;animation:trace .22s .06s ease-out both}
-  #feuille{transition:translate .28s cubic-bezier(.2,.8,.2,1),opacity .2s,overlay .28s,display .28s;transition-behavior:allow-discrete;translate:0 100%}
-  #feuille[open]{translate:0 0}
-  @starting-style{ #feuille[open]{translate:0 100%} }
+  .sy.cours i{animation:pouls .8s ease-in-out infinite alternate}
+  #feuille:modal{transition:translate .28s cubic-bezier(.2,.8,.2,1),opacity .2s,overlay .28s,display .28s;transition-behavior:allow-discrete;translate:0 100%}
+  #feuille:modal[open]{translate:0 0}
+  @starting-style{ #feuille:modal[open]{translate:0 100%} }
   #feuille::backdrop{transition:opacity .2s,overlay .2s,display .2s;transition-behavior:allow-discrete;opacity:0}
   #feuille[open]::backdrop{opacity:1}
   @starting-style{ #feuille[open]::backdrop{opacity:0} }
@@ -338,70 +446,94 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 }
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
 }
 @keyframes pop{0%{scale:.82}100%{scale:1}}
 @keyframes trace{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+@keyframes pouls{from{opacity:.3}to{opacity:1}}
+@keyframes entre{from{opacity:0;translate:12px 0}to{opacity:1;translate:0 0}}
 
-/* ── iPad : rail d’icônes, deux colonnes ── */
-#c-c{display:none}
-@media (min-width:700px){
-  body{padding-bottom:env(safe-area-inset-bottom);padding-left:calc(84px + env(safe-area-inset-left))}
-  #nav{top:0;right:auto;width:calc(84px + env(safe-area-inset-left));flex-direction:column;gap:var(--e1);border-top:0;
-    border-right:1px solid var(--trait);padding:calc(var(--e4) + env(safe-area-inset-top)) var(--e2) var(--e4) calc(var(--e2) + env(safe-area-inset-left))}
-  #nav button{flex:none;height:60px;border-radius:12px}
-  #nav button[aria-current]{background:var(--accent-fond)}
-  .page{max-width:760px;padding:0 var(--e5) var(--e7)}
-  .page.large{max-width:1520px}
-  .tete{padding-top:var(--e6)}
-  .tete h1{font-size:var(--f7)}
-  .tdb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--e5);align-items:start}
-  #c-a{grid-column:1;grid-row:1}
-  #c-c{display:block;grid-column:1;grid-row:2}
-  #c-b{grid-column:2;grid-row:1 / span 2}
-  .tdb > div > .h2:first-child{margin-top:0}
-  #feuille{inset:0;margin:auto;width:min(560px,calc(100vw - 48px));height:fit-content;max-height:82vh;max-height:82dvh;border-radius:16px;
-    box-shadow:0 20px 60px rgba(0,0,0,.25)}
+/* ── iPad : rail à gauche, liste au centre, détail arrimé à droite ── */
+@media (min-width:760px){
+  :root{--rail:84px;--detail:min(380px,44vw)}
+  body{padding-bottom:env(safe-area-inset-bottom);padding-left:calc(var(--rail) + env(safe-area-inset-left))}
+  body.detail{padding-right:var(--detail)}
+  #nav{top:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left));flex-direction:column;gap:var(--e1);border-top:0;
+    border-right:1px solid var(--trait);background:var(--papier);-webkit-backdrop-filter:none;backdrop-filter:none;
+    padding:calc(var(--e4) + env(safe-area-inset-top)) var(--e2) var(--e3) calc(var(--e2) + env(safe-area-inset-left))}
+  #nav .marque{display:grid;place-items:center;height:44px;margin-bottom:var(--e3);font:800 var(--f3)/1 var(--titre);letter-spacing:-.02em}
+  #nav .marque small{display:none}
+  #nav .marque b{color:var(--balise)}
+  #nav button.o{flex:none;height:60px;border-radius:var(--r3)}
+  #nav button.o[aria-current]{background:var(--cap-fond)}
+  #nav button.o[aria-current]::before{top:50%;left:0;width:3px;height:22px;margin:-11px 0 0;border-radius:0 3px 3px 0}
+  #nav .bas{display:block;margin-top:auto}
+  #nav .bas p{display:none}
+  #nav .bas .sy{justify-content:center;width:100%}
+  #nav .bas .sy span{display:none}
+  #nav .bas .sy i{width:10px;height:10px}
+  .page{max-width:720px}
+  .page.large{max-width:1480px}
+  /* le détail : un panneau fixe, non modal ; la liste reste vivante à côté */
+  #feuille{inset:0 0 0 auto;width:var(--detail);height:100%;max-height:none;border-radius:0;border-left:1px solid var(--trait-fort);box-shadow:none;z-index:15;
+    padding-top:env(safe-area-inset-top)}
+  #feuille:modal{inset:0;margin:auto;width:min(560px,calc(100vw - 48px));height:fit-content;max-height:84dvh;border-radius:var(--r4);border:0;box-shadow:var(--ombre)}
   .f-tete::before{display:none}
+  .f-tete{padding-top:var(--e3)}
   .f-tete div{padding-top:var(--e3)}
 }
-@media (min-width:700px) and (prefers-reduced-motion:no-preference){
-  #feuille{translate:0 12px;opacity:0}
-  #feuille[open]{translate:0 0;opacity:1}
-  @starting-style{ #feuille[open]{translate:0 12px;opacity:0} }
+@media (min-width:760px) and (prefers-reduced-motion:no-preference){
+  #feuille[open]:not(:modal){animation:entre .2s cubic-bezier(.2,.8,.2,1)}
+  #feuille:modal{translate:0 12px;opacity:0}
+  #feuille:modal[open]{translate:0 0;opacity:1}
+  @starting-style{ #feuille:modal[open]{translate:0 12px;opacity:0} }
 }
-/* ── ordinateur : barre latérale, tableau de bord en trois colonnes ── */
+/* ── PC : barre latérale détaillée, largeur de lecture bornée ── */
 @media (min-width:1180px){
-  body{padding-left:calc(224px + env(safe-area-inset-left))}
-  #nav{width:calc(224px + env(safe-area-inset-left));padding:var(--e5) var(--e3) var(--e4)}
-  #nav .marque{display:block;font-size:var(--f5);font-weight:700;letter-spacing:-.02em;padding:var(--e1) var(--e3) var(--e4)}
-  #nav button{height:44px;flex-direction:row;justify-content:flex-start;gap:var(--e3);padding:0 var(--e3);border-radius:10px;font-size:var(--f3);color:var(--encre)}
-  #nav button svg{width:20px;height:20px;color:var(--t2)}
-  #nav button[aria-current]{color:var(--encre)}
-  #nav button[aria-current] svg{color:var(--accent)}
-  #nav button:hover{background:var(--creux)}
-  #nav button[aria-current]:hover{background:var(--accent-fond)}
-  #nav .bas{display:block;margin-top:auto;padding:0 var(--e3);font-size:var(--f1);line-height:1.5;color:var(--t2)}
-  #nav .bas p + p{margin-top:var(--e2)}
-  .page{padding:0 var(--e6) var(--e7)}
-  .tdb{grid-template-columns:minmax(0,10fr) minmax(0,13fr) minmax(0,10fr);gap:var(--e6)}
-  #c-a,#c-b,#c-c{grid-row:1;grid-column:auto}
-  #c-a{position:sticky;top:var(--e5)}
+  :root{--rail:256px;--detail:440px}
+  #nav{padding:var(--e5) var(--e3) var(--e4);gap:2px;overflow-y:auto}
+  #nav .marque{display:block;height:auto;padding:0 var(--e3) var(--e4);margin:0;font-size:var(--f6);text-align:left}
+  #nav .marque small{display:block;margin-top:6px;font:700 .6875rem/1 var(--police);letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+  #nav .lot{display:block}
+  #nav .lot + .lot{margin-top:var(--e1)}
+  #nav button.o{width:100%;height:44px;flex-direction:row;justify-content:flex-start;gap:var(--e3);padding:0 var(--e3);border-radius:var(--r2);font-size:var(--f3);color:var(--encre)}
+  #nav button.o svg{width:20px;height:20px;color:var(--t2)}
+  #nav button.o[aria-current]{color:var(--encre);font-weight:700;background:none}
+  #nav button.o[aria-current] svg{color:var(--cap)}
+  #nav button.o[aria-current]::before{display:none}
+  #nav .lot.seul button.o[aria-current]{background:var(--cap-fond)}
+  #nav .sous{display:flex;flex-direction:column;gap:1px;margin:0 0 var(--e1) 22px;padding-left:var(--e3);border-left:1px solid var(--trait-fort)}
+  #nav .sous button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 var(--e3);border-radius:var(--r1);font-size:var(--f2);font-weight:500;color:var(--t2);position:relative}
+  #nav .sous button[aria-current]{color:var(--encre);font-weight:700;background:var(--cap-fond)}
+  #nav .sous button[aria-current]::before{content:"";position:absolute;left:calc(-1 * var(--e3) - 2px);top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--balise)}
+  #nav button.o:hover,#nav .sous button:hover{background:var(--creux)}
+  #nav .sous button[aria-current]:hover,#nav .lot.seul button.o[aria-current]:hover{background:var(--cap-fond)}
+  #nav .bas{padding:var(--e3) var(--e3) 0;font-size:var(--f1);line-height:1.5;color:var(--t2);border-top:1px solid var(--trait)}
+  #nav .bas p{display:block}
+  #nav .bas .sy{justify-content:flex-start}
+  #nav .bas .sy span{display:inline}
+  #nav .bas .sy i{width:8px;height:8px}
   button.lg:hover,a.lg:hover,.lm:hover,button.cr-m:hover,.info:hover,.ib:hover,.jr:hover{background:var(--creux)}
-  .jr.sel:hover{background:var(--accent-fond)}
-  .pl-b:hover{box-shadow:inset 0 0 0 1px var(--trait-fort)}
-  .btn:hover{background:var(--trait-fort)} .btn.plein:hover{background:var(--accent);opacity:.9}
+  .jr.sel:hover{background:var(--cap-fond)}
+  .pl-b:hover{border-color:var(--trait-fort)}
+  .btn:hover{background:var(--trait-fort)} .btn.plein:hover{background:var(--cap);opacity:.9}
+  .seg button:hover{color:var(--encre)}
+  .an-f:hover{color:var(--encre)}
 }
-@media (max-width:699px){ .bureau{display:none !important} }
+/* à la souris, les sous-écrans de la barre latérale peuvent être plus serrés ; au doigt (iPad Pro), ils gardent 44 px */
+@media (min-width:1180px) and (pointer:fine){ #nav .sous button{min-height:36px} }
+@media (max-width:759px){ .bureau{display:none !important} }
+
 /* ── année : la grille du calendrier universitaire (couleurs officielles, papier blanc dans les deux thèmes) ── */
 .an-filtres{display:flex;flex-wrap:wrap;gap:var(--e2);margin-bottom:var(--e3)}
-.an-f{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 var(--e3);border-radius:20px;background:var(--creux);
-  font-size:var(--f2);font-weight:500;color:var(--t2)}
-.an-f[aria-pressed=true]{background:var(--accent-fond);color:var(--encre);font-weight:600}
+.an-f{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--e4);border-radius:22px;background:var(--creux);
+  font-size:var(--f2);font-weight:600;color:var(--t2);transition:background-color .12s,color .12s}
+.an-f[aria-pressed=true]{background:var(--cap-fond);color:var(--encre);font-weight:700}
 .an-f[aria-pressed=false]{text-decoration:line-through}
 .an-mnv{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-bottom:var(--e2)}
-.an-mnv b{font-size:var(--f5);font-weight:700}
+.an-mnv b{font:700 var(--f5)/1.2 var(--titre);letter-spacing:-.01em}
 .an-mnv .ib:disabled{opacity:.3;cursor:default}
-.an-wrap{overflow:auto;max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);border:1px solid #1F2A44;border-radius:10px;background:#fff;overscroll-behavior:contain}
+.an-wrap{overflow:auto;max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);border:1px solid #1F2A44;border-radius:var(--r3);background:#fff;overscroll-behavior:contain}
 .an-wrap.un{max-height:none;overflow:hidden}
 .an-g{display:grid;grid-template-columns:repeat(var(--n),minmax(var(--cw),1fr));min-width:min-content;color:#1F2A44;font-family:"Segoe UI",var(--police)}
 .an-h{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1.5px solid #1F2A44;border-left:1px solid #1F2A44;padding:8px 6px;
@@ -424,10 +556,10 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 .an-l b{color:var(--tc);font-weight:700}
 .an-l.pos{font-style:italic;color:#6E6E6E}
 .an-x{border-left:1px solid #1F2A44;border-bottom:1px solid #EEE;background:#FAFAFA}
-.an-g.un .an-j{width:52px;font-size:13px;padding:10px 2px}
+.an-g.un .an-j{width:52px;font-size:13px;padding:13px 2px}
 .an-g.un .an-l{font-size:14px;padding-left:12px}
 .an-g.un .an-l::before{width:7px;height:7px}
-.an-g.un .an-c{min-height:42px}
+.an-g.un .an-c{min-height:44px}
 .an-g.un .an-e{font-size:13px}
 .an-leg{display:flex;flex-wrap:wrap;gap:6px var(--e4);margin:var(--e3) 0 0;font-size:var(--f2);color:var(--t2)}
 .an-leg span{display:inline-flex;align-items:center;gap:6px}
@@ -435,12 +567,10 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 .an-leg i.pt{width:8px;height:8px;border:0;border-radius:50%;background:var(--tc)}
 .an-det{padding:var(--e3) var(--e4);overflow-wrap:anywhere}
 .an-det b.t{color:var(--tc);font-weight:700}
+@media (prefers-color-scheme:dark){ .an-det b.t{color:color-mix(in oklab,var(--tc) 55%,#fff)} }
 .an-det .s{display:block;font-size:var(--f2);color:var(--t2);margin-top:2px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25);background:var(--fd);vertical-align:-2px;margin-right:6px}
-.neg{color:var(--rouge)}
-.sv-aj{display:flex;gap:var(--e2);margin-top:var(--e2)}
-.sv-aj input{flex:1;min-width:0;min-height:44px;padding:0 var(--e3);border:1px solid var(--t3);border-radius:10px;background:var(--surface)}
-.sv-note{white-space:pre-wrap}
+@media (prefers-color-scheme:dark){ .sw{border-color:rgba(255,255,255,.3)} }
 
 </style>
 </head>
@@ -450,7 +580,8 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 <!-- Aujourd’hui, ou un autre jour -->
 <section id="v-jour" class="on"><div class="page large">
   <header class="tete">
-    <div class="tt"><h1 id="j-date" tabindex="-1">Cap 27</h1><p id="j-sous">Chargement…</p>
+    <div class="tt"><p class="sur" id="j-sur">Cap 27</p><h1 id="j-date" tabindex="-1">Carnet de bord</h1>
+      <div class="ligne"><p id="j-sous">Chargement…</p><button data-sy data-a="sync" class="sy" hidden></button></div>
       <button class="lien" id="j-retour" data-a="auj" hidden>Revenir à aujourd’hui</button></div>
     <div class="nv">
       <button class="ib" data-a="pas" data-d="-1" aria-label="Jour précédent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -460,8 +591,9 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   <div class="tdb">
     <div id="c-a">
       <div id="j-now"></div>
+      <div id="j-faire"></div>
       <div id="j-plancher"></div>
-      <div id="j-ech"></div>
+      <div id="j-ent"></div>
     </div>
     <div id="c-b">
       <div class="h2"><h2>Journée</h2><span id="j-n" class="num"></span></div>
@@ -471,7 +603,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
     </div>
     <div id="c-c">
       <div class="h2"><h2>Semaine</h2><span id="j-sem-t"></span></div>
-      <div class="grp" id="j-sem"></div>
+      <div class="sem-c"><div class="grp sem" id="j-sem"></div></div>
       <div class="h2"><h2>À venir</h2></div>
       <div class="grp" id="j-avenir"></div>
     </div>
@@ -481,7 +613,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 <!-- Agenda : semaine et année -->
 <section id="v-agenda"><div class="page large">
   <header class="tete">
-    <div class="tt"><h1 id="ag-titre" tabindex="-1">Agenda</h1><p id="ag-sous"></p>
+    <div class="tt"><p class="sur">Agenda</p><h1 id="ag-titre" tabindex="-1">Agenda</h1><p id="ag-sous"></p>
       <button class="lien" id="ag-retour" data-a="sem" data-d="0" hidden>Revenir à cette semaine</button></div>
     <div class="nv" id="ag-nv">
       <button class="ib" data-a="sem" data-d="-1" aria-label="Semaine précédente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -494,12 +626,18 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   </div>
   <div id="ag-semaine">
     <div class="sem-c"><div class="grp sem" id="se-jours"></div></div>
-    <div class="h2"><h2>À venir</h2></div>
-    <div class="grp" id="se-avenir"></div>
-    <div class="h2"><h2>Mes événements</h2><span id="se-mes-n"></span></div>
-    <button class="btn plein large" data-a="mev-neuf">Ajouter un événement</button>
-    <div class="grp" id="se-mes" style="margin-top:var(--e3)"></div>
-    <p class="pied" id="se-synchro"></p>
+    <div class="pans" style="margin-top:var(--e6)">
+      <div>
+        <div class="h2"><h2>À venir</h2></div>
+        <div class="grp" id="se-avenir"></div>
+      </div>
+      <div>
+        <div class="h2"><h2>Mes événements</h2><span id="se-mes-n"></span></div>
+        <button class="btn plein large" data-a="mev-neuf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Ajouter un événement</button>
+        <div class="grp" id="se-mes" style="margin-top:var(--e3)"></div>
+        <p class="pied" id="se-synchro"></p>
+      </div>
+    </div>
   </div>
   <div id="ag-annee" hidden>
     <div class="an-filtres" id="an-filtres" role="group" aria-label="Filtrer les dates"></div>
@@ -510,45 +648,19 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
     </div>
     <div class="an-wrap" id="an-grille"></div>
     <div class="an-leg" id="an-leg"></div>
-    <div class="h2"><h2>Congés</h2><span id="cg-sous"></span></div>
-    <div id="an-conges"></div>
-    <div class="h2"><h2>Objectifs</h2><span>jalons passés</span></div>
-    <div class="grp" id="an-objs"></div>
+    <div class="col">
+      <div class="h2"><h2>Congés</h2><span>dans Suivi</span></div>
+      <div class="grp" id="an-vers"></div>
+      <div class="h2"><h2>Objectifs</h2><span>jalons passés</span></div>
+      <div class="grp" id="an-objs"></div>
+    </div>
     <div class="macros" id="an-sem"></div>
   </div>
 </div></section>
 
-<!-- Suivi -->
-<section id="v-suivi"><div class="page large">
-  <header class="tete"><div class="tt"><h1 tabindex="-1">Suivi</h1><p id="su-sous"></p></div></header>
-  <div class="pans">
-    <div>
-      <div class="h2" style="margin-top:0"><h2>Plancher</h2><span id="pr-tend"></span></div>
-      <div class="grp">
-        <div class="stats num">
-          <div><b id="pr-7">0 %</b><span>7 jours</span></div>
-          <div><b id="pr-30">0 %</b><span>30 jours</span></div>
-          <div><b id="pr-best">0 j</b><span>meilleure série</span></div>
-        </div>
-        <div class="frise" id="pr-frise" role="img"></div>
-      </div>
-    </div>
-    <div>
-      <div class="h2" style="margin-top:0"><h2>Séries</h2><span>jours d’affilée</span></div>
-      <div class="grp" id="su-series"></div>
-      <div class="h2"><h2>Trains à réserver</h2><span>TGV MAX, 30 jours avant</span></div>
-      <div class="grp" id="su-res"></div>
-    </div>
-    <div>
-      <div class="h2" style="margin-top:0"><h2>Argent</h2><span id="su-dette" class="num"></span></div>
-      <div class="grp" id="su-argent"></div>
-    </div>
-  </div>
-</div></section>
-
-<!-- Dossiers -->
+<!-- Dossiers : candidatures, textes à copier, entraînement -->
 <section id="v-dossiers"><div class="page">
-  <header class="tete"><div class="tt"><h1 tabindex="-1">Dossiers</h1><p id="do-sous"></p></div></header>
+  <header class="tete"><div class="tt"><p class="sur">Dossiers</p><h1 id="do-titre" tabindex="-1">Candidatures</h1><p id="do-sous"></p></div></header>
   <div class="seg trois" role="group" aria-label="Affichage">
     <button id="do-c" data-a="dovue" data-m="cand" aria-pressed="true">Candidatures</button>
     <button id="do-t" data-a="dovue" data-m="textes" aria-pressed="false">Textes</button>
@@ -559,11 +671,53 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
   <div id="do-banque" hidden></div>
 </div></section>
 
-<!-- Réglages -->
-<section id="v-plus"><div class="page" style="max-width:960px">
-  <header class="tete"><div class="tt"><h1 tabindex="-1">Réglages</h1><p id="pl-sous"></p></div></header>
+<!-- Suivi : habitudes, congés, argent -->
+<section id="v-suivi"><div class="page large">
+  <header class="tete"><div class="tt"><p class="sur">Suivi</p><h1 id="su-titre" tabindex="-1">Habitudes</h1><p id="su-sous"></p></div></header>
+  <div class="seg trois col" role="group" aria-label="Affichage">
+    <button id="su-b-habitudes" data-a="suvue" data-m="habitudes" aria-pressed="true">Habitudes</button>
+    <button id="su-b-conges" data-a="suvue" data-m="conges" aria-pressed="false">Congés</button>
+    <button id="su-b-argent" data-a="suvue" data-m="argent" aria-pressed="false">Argent</button>
+  </div>
+  <div id="su-habitudes" class="pans">
+    <div>
+      <div class="h2"><h2>Plancher</h2><span id="pr-tend"></span></div>
+      <div class="grp">
+        <div class="stats num">
+          <div><b id="pr-7">0 %</b><span>7 jours</span></div>
+          <div><b id="pr-30">0 %</b><span>30 jours</span></div>
+          <div><b id="pr-best">0 j</b><span>meilleure série</span></div>
+        </div>
+        <div class="frise" id="pr-frise" role="img"></div>
+      </div>
+    </div>
+    <div>
+      <div class="h2"><h2>Séries</h2><span>jours d’affilée</span></div>
+      <div class="grp" id="su-series"></div>
+    </div>
+    <div>
+      <div class="h2"><h2>Trains à réserver</h2><span>TGV MAX, 30 jours avant</span></div>
+      <div class="grp" id="su-res"></div>
+    </div>
+  </div>
+  <div id="su-conges" class="col" hidden>
+    <div id="an-conges"></div>
+  </div>
+  <div id="su-argent" class="col" hidden>
+    <div class="h2" style="margin-top:0"><h2>Virements</h2><span id="su-dette" class="num"></span></div>
+    <div class="grp" id="su-argent-l"></div>
+    <p class="pied">Coche un virement quand il est parti. Les montants viennent du calendrier ; le budget détaillé reste dans le classeur.</p>
+  </div>
+</div></section>
 
-  <div class="h2" style="margin-top:0"><h2>Alertes</h2><span id="pl-n"></span></div>
+<!-- Réglages -->
+<section id="v-plus"><div class="page" style="max-width:920px">
+  <header class="tete"><div class="tt"><p class="sur">Cap 27</p><h1 tabindex="-1">Réglages</h1><p id="pl-sous"></p></div></header>
+
+  <div class="h2" style="margin-top:0"><h2>Synchronisation</h2><span>iPhone, iPad, PC</span></div>
+  <div class="grp" id="pl-sync"></div>
+
+  <div class="h2"><h2>Alertes</h2><span id="pl-n"></span></div>
   <div class="grp" id="pl-alertes"></div>
 
   <div class="h2"><h2>Calendriers</h2></div>
@@ -579,7 +733,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
     <div class="h2"><h2>Clavier</h2></div>
     <div class="grp">
       <button class="lg" id="pl-clavier" role="switch" aria-checked="true" data-a="clavier"><span class="tx"><b>Raccourcis clavier</b>
-        <span><kbd>←</kbd> <kbd>→</kbd> jour ou semaine &ensp;<kbd>T</kbd> aujourd’hui &ensp;<kbd>1</kbd> à <kbd>5</kbd> écran</span></span><span class="bascule"></span></button>
+        <span><kbd>←</kbd> <kbd>→</kbd> jour ou semaine &ensp;<kbd>T</kbd> aujourd’hui &ensp;<kbd>1</kbd> à <kbd>5</kbd> écran &ensp;<kbd>Échap</kbd> fermer le détail</span></span><span class="bascule"></span></button>
     </div>
   </div>
 
@@ -618,12 +772,14 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
    reste la coche du plancher (toutes les prises faites).
    Les préférences d’affichage vivent à part, sous « cap27-ui », pour ne jamais toucher aux coches.
    Les textes à copier des dossiers vivent sous « cap27-textes » = { v:1, textes:[{id, titre, texte, dossier, modifie}] }
-   (dossier : '' pour un texte générique, sinon la clé de la candidature). Ils restent sur l’appareil :
-   rien de ce que tu écris n’est envoyé sur le réseau, et le site publié n’en contient aucun.
+   (dossier : '' pour un texte générique, sinon la clé de la candidature). Le site publié n’en contient aucun.
    L’avancement des candidatures vit sous « cap27-suivi » = { v:1, dossiers:{ clé:{ faits:{étape:ISO}, perso:[{id, titre, fait}],
    notes:[{id, quand, texte}] } } } (clé : celle de cleDossier). Le solde lu sur le portail ou le bulletin vit sous « cap27-conges » =
-   { cp, cti, date, saisi_le } ; les congés spéciaux posés sous « cap27-conges-speciaux » = { v:1, poses:{ id:{date, le} } }. Rien de tout cela ne quitte l’appareil, sauf par un export que tu fais toi-même. */
+   { cp, cti, date, saisi_le } ; les congés spéciaux posés sous « cap27-conges-speciaux » = { v:1, poses:{ id:{date, le} } }. Rien de tout cela ne passe par le moteur ni par le site publié. Si l’appareil est relié (Réglages › Synchronisation),
+   ces clés sont fusionnées avec le dépôt PRIVÉ cap27-donnees ; le jeton (« cap27-jeton ») et l’état de la synchro
+   (« cap27-sync », « cap27-sync-journal ») ne sont jamais exportés. */
 var D = null, E = {}, UI = {clavier: true}, EVJ = {}, SEM = 0, MODE = 'semaine', PASSE = false, VUE = 'v-jour', F = null, RETOUR = null;
+var SUVUE = 'habitudes';
 var SV = {}, SOLDE = null, CSP = {}, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null;
 var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false, T = [], DOVUE = 'cand', POV = false;
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -661,7 +817,7 @@ function pd(s){ var m = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(typeof
 function quand(p){ return p ? dateCourte(p.k) + (p.h ? ' à ' + hfr(p.h) : '') : 'à confirmer'; }
 var AUJ = iso(new Date()), JOUR = AUJ;
 var REDUIT = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: true};
-var LARGE = window.matchMedia ? matchMedia('(min-width: 700px)') : {matches: false};
+var LARGE = window.matchMedia ? matchMedia('(min-width: 760px)') : {matches: false};
 
 /* ── icônes : un seul style, trait de 1,75 sur une grille de 24 ── */
 var CK = '<svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l3 3 5-6.5"/></svg>';
@@ -675,6 +831,22 @@ var ICONES = {
   'v-dossiers': '<path d="M3.5 7.5a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2v7.5a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>',
   'v-plus': '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>'
 };
+var ICO = {
+  train: '<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 11h12M9.5 14h.01M14.5 14h.01M8.5 20.5l1.5-4M15.5 20.5l-1.5-4"/>',
+  dossier: ICONES['v-dossiers'],
+  etape: '<path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7H20M11.5 13H20M11.5 19H20"/>',
+  porte: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
+  billet: '<path d="M4 8.5a2 2 0 012-2h12a2 2 0 012 2v1.6a2 2 0 000 3.8v1.6a2 2 0 01-2 2H6a2 2 0 01-2-2v-1.6a2 2 0 000-3.8z"/><path d="M14.5 9v6"/>',
+  euro: '<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.9a4 4 0 100 6.2M8 11h5M8 13.3h5"/>',
+  conge: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/>',
+  alerte: '<path d="M12 4.5l8.5 14.5h-17z"/><path d="M12 10.5v4M12 17v.1"/>',
+  nuage: '<path d="M7.5 18.5a4.2 4.2 0 01-.6-8.36 5.5 5.5 0 0110.7 1.2A3.6 3.6 0 0117 18.5z"/>',
+  crayon: '<path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 013 3L8.5 18.5z"/><path d="M14.5 6.5l3 3"/>',
+  cible: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 11.9v.2"/>',
+  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+function ico(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICO[n] || '') + '</svg>'; }
 
 /* ── textes : les données portent des émojis et des capitales, l’affichage non ── */
 var RE_EMO;
@@ -728,9 +900,9 @@ function normaliser(x){
 }
 function charger(){
   var x; try { x = JSON.parse(localStorage.getItem('cap27') || '{}'); } catch (e) { x = {}; } E = normaliser(x);
-  try { x = JSON.parse(localStorage.getItem('cap27-ui') || '{}'); if (x && x.clavier === false) UI.clavier = false; } catch (e) {}
+  try { x = JSON.parse(localStorage.getItem('cap27-ui') || '{}'); UI.clavier = !(x && x.clavier === false); } catch (e) {}
 }
-function noter(){ try { localStorage.setItem('cap27', JSON.stringify(E)); } catch (e) {} }
+function noter(){ try { localStorage.setItem('cap27', JSON.stringify(E)); } catch (e) {} syncToucher(); }
 function texteValide(t){ return t && typeof t === 'object' && typeof t.id === 'string' && t.id && typeof t.titre === 'string' && typeof t.texte === 'string'; }
 function texteNet(t){ return {id: t.id, titre: t.titre.slice(0, 120), texte: t.texte, dossier: typeof t.dossier === 'string' ? t.dossier : '', modifie: typeof t.modifie === 'string' ? t.modifie : ''}; }
 function chargerTextes(){
@@ -738,7 +910,7 @@ function chargerTextes(){
   T = (x && Array.isArray(x.textes) ? x.textes : []).filter(texteValide).map(texteNet);
 }
 function noterTextes(){
-  try { localStorage.setItem('cap27-textes', JSON.stringify({v: 1, textes: T})); return true; }
+  try { localStorage.setItem('cap27-textes', JSON.stringify({v: 1, textes: T})); syncToucher(); return true; }
   catch (e) { alert('Impossible d’enregistrer ce texte : le stockage de cet appareil est plein ou désactivé.'); return false; }
 }
 function bascule(table, cle){ if (E[table][cle]) delete E[table][cle]; else E[table][cle] = 1; noter(); }
@@ -956,11 +1128,12 @@ function aVenir(n){
   }).join('') || '<div class="vide">Plus aucun jalon au calendrier.</div>';
 }
 
-/* ══ Aujourd’hui (ou le jour affiché) ══ */
+/* ══ Aujourd’hui (ou le jour affiché) : ce qui compte maintenant, puis la journée, puis la semaine ══ */
 function rJour(){
-  var k = JOUR, auj = k === AUJ, sem = semaineDe(k), els = elements(k), min = auj ? minutes() : null, h, t;
-  $('j-date').textContent = maj(jourLong(k)) + (Math.abs(ecart(k)) > 300 ? ' ' + dt(k).getFullYear() : '');
-  $('j-sous').textContent = [auj ? '' : maj(dansJ(ecart(k))), typeSemaine(sem)].filter(Boolean).join(' · ');
+  var k = JOUR, auj = k === AUJ, sem = semaineDe(k), els = elements(k), min = auj ? minutes() : null, h, t, d = dt(k);
+  $('j-sur').textContent = JOURS[d.getDay()] + (auj ? '' : ' · ' + dansJ(ecart(k)));
+  $('j-date').textContent = (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()] + (Math.abs(ecart(k)) > 300 ? ' ' + d.getFullYear() : '');
+  $('j-sous').innerHTML = sem ? '<span class="pt" data-c="' + catSemaine(sem) + '" style="display:inline-block;margin-right:7px;translate:0 -1px"></span>' + esc('Semaine ' + typeSemaine(sem).toLowerCase()) : '';
   $('j-retour').hidden = auj;
   COUR = null;
 
@@ -968,22 +1141,23 @@ function rJour(){
   if (auj){
     var act = els.filter(function(o){ return mnt(o.debut) <= min && min < finM(o); });
     var apres = els.filter(function(o){ return mnt(o.debut) > min; });
-    var v = act.length ? act[act.length - 1] : null, englobe = null, c = 'autre';
+    var v = act.length ? act[act.length - 1] : null, englobe = null, c = 'autre', calme = false;
     act.forEach(function(o){ if (o !== v && finM(o) > finM(v) && (!englobe || finM(o) - mnt(o.debut) > finM(englobe) - mnt(englobe.debut))) englobe = o; });
     if (v){
-      COUR = v; t = titre(v.raw, !v.ev); c = cat(v.raw, v.ev);
+      COUR = v; t = titre(v.raw, !v.ev); c = cat(v.raw, v.ev, v.src);
       h = '<div class="now-h"><span class="pt"></span><b>En cours</b><span class="num">encore ' + duree(finM(v) - min) + '</span></div>' +
         '<p class="now-t">' + esc(t.t) + '</p>' +
         '<p class="now-s num">' + hfr(v.debut) + ' à ' + hfr(v.fin) + (t.s ? ' · ' + esc(t.s) : '') + '</p>' +
         (englobe ? '<p class="now-s num">Pendant : ' + esc(titre(englobe.raw, !englobe.ev).t.toLowerCase()) + ', jusqu’à ' + hfr(englobe.fin) + '</p>' : '') +
         '<div class="prog" aria-hidden="true"><i style="width:' + Math.round((min - mnt(v.debut)) / (finM(v) - mnt(v.debut)) * 100) + '%"></i></div>';
     } else if (apres.length){
-      v = apres.shift(); t = titre(v.raw, !v.ev); c = cat(v.raw, v.ev);
+      v = apres.shift(); t = titre(v.raw, !v.ev); c = cat(v.raw, v.ev, v.src);
       h = '<div class="now-h"><span class="pt"></span><b>Ensuite</b><span class="num">dans ' + duree(mnt(v.debut) - min) + '</span></div>' +
         '<p class="now-t">' + esc(t.t) + '</p>' +
         '<p class="now-s num">' + hfr(v.debut) + ' à ' + hfr(v.fin) + (t.s ? ' · ' + esc(t.s) : '') + '</p>';
     } else {
       var dem = (D.jours[plus(AUJ, 1)] || [])[0];
+      calme = true;
       h = '<div class="now-h"><b>' + (els.length ? 'Journée terminée' : 'Journée libre') + '</b></div><p class="now-t">' + (els.length ? 'Plus rien aujourd’hui' : 'Rien de prévu') + '</p>' +
         (dem ? '<p class="now-s num">Demain : ' + esc(titre(dem.titre, true).t.toLowerCase()) + ' à ' + hfr(dem.debut) + '</p>' : '');
     }
@@ -992,15 +1166,24 @@ function rJour(){
       return '<li data-c="' + cat(o.raw, o.ev, o.src) + '"><span class="h num">' + esc(o.debut) + '</span><span class="pt"></span>' +
         '<span class="t">' + esc(titre(o.raw, !o.ev).t) + '</span><span class="d num">dans ' + duree(mnt(o.debut) - min) + '</span></li>'; }).join('') + '</ul>'
       : '<div class="now-fin"></div>';
-    $('j-now').innerHTML = '<div class="now" data-c="' + c + '">' + h + '</div>';
+    $('j-now').innerHTML = '<div class="now' + (calme ? ' calme' : '') + '" data-c="' + c + '">' + h + '</div>';
   } else {
     var jal = evsJournee(k)[0], n = ecart(k), gros = null;
     els.forEach(function(o){ if ((o.ev || o.couche === 'dur') && (!gros || finM(o) - mnt(o.debut) > finM(gros) - mnt(gros.debut))) gros = o; });
     h = '<div class="now-h"><b>' + maj(dansJ(n)) + '</b><span class="num">' + (els.length ? els.length + (els.length > 1 ? ' créneaux' : ' créneau') : '') + '</span></div>' +
       '<p class="now-t">' + esc(jal ? titre(jal.titre, false).t : gros ? titre(gros.raw, !gros.ev).t : (els.length ? 'Journée souple' : 'Journée libre')) + '</p>' +
       '<p class="now-s num">' + (els.length ? 'De ' + hfr(els[0].debut) + ' à ' + hfr(els[els.length - 1].fin || els[els.length - 1].debut) : 'Rien de prévu ce jour-là') + '</p><div class="now-fin"></div>';
-    $('j-now').innerHTML = '<div class="now">' + h + '</div>';
+    $('j-now').innerHTML = '<div class="now calme">' + h + '</div>';
   }
+
+  /* à faire : trajets, échéances, étapes de dossier, réservations, virements, congés, alertes */
+  DETN.af = 0;
+  var af = aFaire(minutes());
+  $('j-faire').innerHTML = '<div class="h2"><h2>À faire</h2><span class="num">' + (af.length ? af.length + (af.length > 1 ? ' points' : ' point') : '') + '</span></div><div class="grp">' +
+    (af.map(function(x){
+      return '<button class="lg" data-c="' + x.c + '" ' + x.attr + '><span class="bi">' + ico(x.ic) + '</span><span class="tx"><span class="sur">' + esc(x.lab) + '</span><b>' + esc(x.t) + '</b></span>' +
+        '<span class="dr num' + (x.cls ? ' ' + x.cls : '') + '"><b>' + esc(x.d) + '</b>' + esc(x.s || '') + '</span>' + CHEV + '</button>'; }).join('') ||
+      '<div class="vide">Rien d’urgent : ni échéance proche, ni réservation, ni virement en attente.</div>') + '</div>';
 
   /* plancher : pas de coche pour un jour à venir */
   var p = plancher(k), sp = seriePlancher();
@@ -1008,14 +1191,10 @@ function rJour(){
     (auj && sp > 1 ? ' · ' + sp + ' jours d’affilée' : '') + '</span></div><div class="pl-c"><div class="pl">' + PLANCHER.map(function(s){
       var f = coche(k, s.id), n = serie(s.id);
       return '<button class="pl-b' + (f ? ' fait' : '') + '" data-c="' + s.c + '" data-a="coche" data-k="' + k + '" data-id="' + s.id +
-        '" aria-pressed="' + f + '">' + ROND + esc(s.lab) + '<small class="num">' + (auj && n > 1 ? n + ' j' : '') + '</small></button>';
+        '" aria-pressed="' + f + '">' + ROND + '<span class="lb">' + esc(s.lab) + '<small class="num">' + (auj && n > 1 ? n + ' jours d’affilée' : '') + '</small></span></button>';
     }).join('') + '</div></div>';
 
-  /* prochaines échéances */
-  var ech = echeances(minutes());
-  $('j-ech').innerHTML = ech.length ? '<div class="ech">' + ech.map(function(x){
-    return '<button class="lg" data-a="aller" data-v="' + esc(x.v) + '"><span class="tx"><span class="et">' + esc(x.lab) + '</span><b>' + esc(x.t) + '</b></span>' +
-      '<span class="dr num' + (x.cls ? ' ' + x.cls : '') + '"><b>' + esc(x.d) + '</b>' + esc(x.s || '') + '</span>' + CHEV + '</button>'; }).join('') + '</div>' : '';
+  $('j-ent').innerHTML = auj ? entrainementDuJour() : '';
 
   /* la journée */
   DETN.j = 0;
@@ -1035,14 +1214,13 @@ function rJour(){
   $('j-chg').innerHTML = chg.length ? '<div class="h2"><h2>Modifié</h2><span>depuis la dernière mise à jour</span></div><div class="grp">' +
     chg.slice(0, 10).map(function(x){ return '<div class="lg"><span class="tx"><span class="et" style="color:var(--encre)">' + esc(sansEmoji(x.texte)) + '</span></span></div>'; }).join('') + '</div>' : '';
 
-  /* grand écran : la semaine du jour affiché, et ce qui arrive */
+  /* puis la semaine du jour affiché, et ce qui arrive */
   var s2 = semaineDe(k);
   $('j-sem-t').textContent = typeSemaine(s2);
   $('j-sem').innerHTML = joursHTML(lundiDe(k), 3, k);
   $('j-avenir').innerHTML = aVenir(8);
 }
 
-/* la prochaine clôture, le prochain train, les réservations en retard, les alertes proches */
 function prochainTrain(min){
   for (var i = 0; i < 200; i++){
     var k = plus(AUJ, i), l = D.jours[k] || [];
@@ -1052,37 +1230,107 @@ function prochainTrain(min){
 }
 function candidatures(){ var v = D && D.veille; return (v && Array.isArray(v.candidatures)) ? v.candidatures.filter(function(c){ return c && typeof c === 'object'; }) : []; }
 function salons(){ var v = D && D.veille; return (v && Array.isArray(v.salons)) ? v.salons.filter(function(s){ return s && typeof s === 'object'; }) : []; }
-function echeances(min){
-  var l = [], tr = prochainTrain(min), n, best = null;
-  candidatures().forEach(function(c){
-    var p = pd(c.cloture);
-    if (!p || c.etat === 'fermee' || p.k < AUJ || (p.k === AUJ && p.h && mnt(p.h) <= min)) return;
-    if (!best || p.k + p.h < best.p.k + best.p.h) best = {c: c, p: p};
+/* les candidatures qu’Aliyy a retenues (« je_candidate: oui ») ; à défaut d’indication, toutes */
+function retenues(){
+  var l = candidatures(), oui = l.filter(function(c){ return String(c.je_candidate).toLowerCase() === 'oui'; });
+  return oui.length ? oui : l;
+}
+function prochaineEtape(c){
+  var s = suiviDe(cleDossier(c)), p = s.perso.filter(function(x){ return !x.fait; })[0], e = ETAPES.filter(function(x){ return !s.faits[x[0]]; })[0];
+  return p ? p.titre : e ? e[1] : '';
+}
+function virements(){ return (D.evenements || []).filter(function(ev){ return ev && ev.titre && /virement|orthodont/i.test(ev.titre); }); }
+/* tout ce qui demande un geste, dans un ordre fixe : rendez-vous du jour, train, échéances de candidature,
+   étapes de dossier, portes ouvertes, réservations, virements, congés à poser, alertes */
+function aFaire(min){
+  var l = [], n, tr = prochainTrain(min);
+  function aller(v){ return 'data-a="aller" data-v="' + esc(v) + '"'; }
+  (EVJ[AUJ] || []).filter(function(e){ return e.src && (!e.debut || e.date !== AUJ || mnt(e.debut) > min); }).slice(0, 3).forEach(function(e){
+    var horaire = e.debut && e.date === AUJ, ic = e.src === 'icloud';
+    var i = det('af', {o: {debut: horaire ? e.debut : '', fin: horaire ? (e.fin || e.debut) : '', raw: e.titre, note: '', ev: true, src: e.src, e: e}, k: AUJ});
+    l.push({c: ic ? 'icloud' : 'perso', ic: ic ? 'nuage' : 'crayon', lab: ic ? 'Calendrier iCloud' : 'Ajouté dans l’app', t: e.titre,
+      d: horaire ? hfr(e.debut) : 'Aujourd’hui', s: horaire ? 'dans ' + duree(mnt(e.debut) - min) : 'journée entière', attr: 'data-a="detail" data-i="' + i + '"'});
   });
-  if (best){
-    n = ecart(best.p.k);
-    l.push({v: 'v-dossiers', lab: 'Prochaine clôture', t: best.c.ecole || 'Dossier', d: jMoins(n), s: quand(best.p),
-      cls: (best.c.etat === 'critique' || n <= 3) ? 'alerte' : (best.c.etat === 'urgente' ? 'vite' : '')});
-  }
-  /* une porte ouverte déjà posée au calendrier, dans les sept jours */
-  var po = portesAVenir().filter(function(p){ return p.statut === 'au_calendrier' && ecart(p.date) <= 7 && !(p.date === AUJ && p.debut && mnt(p.debut) <= min && !p.fin); });
-  if (po.length){
-    n = ecart(po[0].date);
-    l.push({v: 'dossier:' + po[0].cle, lab: po.length > 1 ? po.length + ' portes ouvertes sous 7 jours' : 'Portes ouvertes', t: po[0].ecoles,
-      d: n === 0 ? 'Aujourd’hui' : maj(dansJ(n)), s: (n > 1 ? jourCourt(po[0].date) : '') + (po[0].debut ? (n > 1 ? ', ' : '') + hfr(po[0].debut) : '')});
-  }
   if (tr){
     n = ecart(tr.k);
-    l.push({v: 'jour:' + tr.k, lab: 'Prochain train', t: titre(tr.c.titre, true).t,
+    l.push({c: 'train', ic: 'train', lab: 'Prochain train', t: titre(tr.c.titre, true).t, attr: aller('jour:' + tr.k),
       d: n === 0 ? 'Dans ' + duree(mnt(tr.c.debut) - min) : maj(dansJ(n)), s: (n > 1 ? jourCourt(tr.k) + ', ' : '') + hfr(tr.c.debut)});
   }
+  /* clôtures des 30 prochains jours (trois au plus) ; s’il n’y en a aucune, la prochaine, où qu’elle soit */
+  var clos = [];
+  retenues().forEach(function(c){
+    var p = pd(c.cloture);
+    if (!p || c.etat === 'fermee' || p.k < AUJ || (p.k === AUJ && p.h && mnt(p.h) <= min)) return;
+    clos.push({c: c, p: p});
+  });
+  clos.sort(function(a, b){ var x = a.p.k + a.p.h, y = b.p.k + b.p.h; return x < y ? -1 : x > y ? 1 : 0; });
+  var proches = clos.filter(function(x){ return ecart(x.p.k) <= 30; }).slice(0, 3);
+  (proches.length ? proches : clos.slice(0, 1)).forEach(function(x){
+    n = ecart(x.p.k);
+    l.push({c: 'ecole', ic: 'dossier', lab: 'Clôture', t: x.c.ecole || 'Dossier', d: jMoins(n), s: quand(x.p), attr: aller('dossier:' + cleDossier(x.c)),
+      cls: (x.c.etat === 'critique' || n <= 3) ? 'alerte' : (x.c.etat === 'urgente' || n <= 10 ? 'vite' : '')});
+  });
+  retenues().forEach(function(c){
+    var p = pd(c.ouverture);
+    if (!p || c.etat !== 'pas_encore_ouverte' || p.k < AUJ || ecart(p.k) > 14) return;
+    n = ecart(p.k);
+    l.push({c: 'ecole', ic: 'dossier', lab: 'Ouverture', t: c.ecole || 'Dossier', d: jMoins(n), s: quand(p), attr: aller('dossier:' + cleDossier(c))});
+  });
+  /* la prochaine étape des dossiers ouverts, les plus pressés d’abord */
+  clos.filter(function(x){ return /^(ouverte|urgente|critique)$/.test(x.c.etat) && prochaineEtape(x.c); }).slice(0, 3).forEach(function(x){
+    var av = avancement(cleDossier(x.c));
+    l.push({c: 'ecole', ic: 'etape', lab: 'Étape ' + (av.faits + 1) + '/' + av.total + ' · ' + (x.c.ecole || 'Dossier'), t: prochaineEtape(x.c),
+      d: jMoins(ecart(x.p.k)), s: 'clôture', attr: aller('dossier:' + cleDossier(x.c))});
+  });
+  var po = portesAVenir(), pc = po.filter(function(p){ return p.statut === 'au_calendrier' && ecart(p.date) <= 7 && !(p.date === AUJ && p.debut && mnt(p.debut) <= min && !p.fin); });
+  if (pc.length){
+    n = ecart(pc[0].date);
+    l.push({c: 'jpo', ic: 'porte', lab: pc.length > 1 ? pc.length + ' portes ouvertes sous 7 jours' : 'Portes ouvertes', t: pc[0].ecoles, attr: aller('dossier:' + pc[0].cle),
+      d: n === 0 ? 'Aujourd’hui' : maj(dansJ(n)), s: (n > 1 ? jourCourt(pc[0].date) : '') + (pc[0].debut ? (n > 1 ? ', ' : '') + hfr(pc[0].debut) : '')});
+  }
+  var pp = po.filter(function(p){ return p.statut !== 'au_calendrier' && ecart(p.date) <= 14; });
+  if (pp.length) l.push({c: 'jpo', ic: 'porte', lab: pp.length > 1 ? pp.length + ' portes ouvertes à poser' : 'Porte ouverte à poser', t: pp[0].ecoles,
+    d: maj(dansJ(ecart(pp[0].date))), s: jourCourt(pp[0].date), cls: 'vite', attr: aller('dossier:' + pp[0].cle)});
   var due = reservations().filter(function(r){ return r.q <= AUJ && !E.reserve[r.cle]; });
-  if (due.length) l.push({v: 'v-suivi', lab: 'TGV MAX', t: due.length > 1 ? due.length + ' trains à réserver' : 'Un train à réserver',
-    d: 'À faire', s: 'départ ' + dateCourte(due[0].date), cls: 'vite'});
-  var proches = alertesTriees().avenir.filter(function(x){ return x.jour <= plus(AUJ, 7); });
-  if (proches.length) l.push({v: 'alertes', lab: 'À arbitrer', t: proches.length > 1 ? proches.length + ' alertes cette semaine' : 'Une alerte cette semaine',
-    d: maj(dansJ(ecart(proches[0].jour))), s: jourCourt(proches[0].jour)});
+  if (due.length) l.push({c: 'train', ic: 'billet', lab: 'TGV MAX', t: due.length > 1 ? due.length + ' trains à réserver' : 'Un train à réserver',
+    d: 'À faire', s: 'départ ' + dateCourte(due[0].date), cls: 'vite', attr: aller('suivi:habitudes')});
+  virements().filter(function(ev){ var e = ecart(ev.date); return !E.verse[ev.date + '|' + ev.titre.slice(0, 18)] && e <= 3 && e >= -30; }).slice(0, 2).forEach(function(ev){
+    n = ecart(ev.date);
+    l.push({c: 'argent', ic: 'euro', lab: 'Virement', t: titre(ev.titre, false).t.replace(/PAPA/, 'papa'), d: n < 0 ? 'À verser' : n === 0 ? 'Aujourd’hui' : maj(dansJ(n)),
+      s: jourCourt(ev.date), cls: n <= 0 ? 'vite' : '', attr: aller('suivi:argent')});
+  });
+  ((D.conges && D.conges.speciaux) || []).filter(function(x){ return x && !CSP[x.id] && x.a_poser_avant >= AUJ && ecart(x.a_poser_avant) <= 30; }).slice(0, 2).forEach(function(x){
+    l.push({c: 'conges', ic: 'conge', lab: 'Congé spécial à poser', t: maj(String(x.libelle || '').replace(/^À poser : /, '')), d: jMoins(ecart(x.a_poser_avant)),
+      s: 'avant le ' + dateCourte(x.a_poser_avant), cls: 'vite', attr: aller('suivi:conges')});
+  });
+  var al = alertesTriees().avenir.filter(function(x){ return x.jour <= plus(AUJ, 7); });
+  if (al.length) l.push({c: 'alerte', ic: 'alerte', lab: 'À arbitrer', t: al.length > 1 ? al.length + ' alertes cette semaine' : 'Une alerte cette semaine',
+    d: maj(dansJ(ecart(al[0].jour))), s: jourCourt(al[0].jour), attr: aller('alertes')});
   return l;
+}
+/* l’entraînement du jour : ce qui a été fait, le sujet le moins travaillé dans la matière de la prochaine épreuve, l’épreuve elle-même */
+function entrainementDuJour(){
+  if (!banque()) return '';
+  var fait = ENT.filter(function(x){ return x.date === AUJ; }), lun = lundiDe(AUJ), sem = ENT.filter(function(x){ return x.date >= lun && x.date <= AUJ; });
+  var ep = aVenirBq().filter(function(a){ return pd(a.date) && pd(a.date).k >= AUJ; }).sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })[0];
+  var su = sujetsBq().filter(function(s){ return s.nature === 'sujet' && (!ep || s.matiere === ep.matiere); });
+  if (!su.length) su = sujetsBq().filter(function(s){ return s.nature === 'sujet'; });
+  var sujet = su.map(function(s, i){ return [seancesDe(s.id).length, i, s]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(x){ return x[2]; })[0], h = '';
+  h += '<div class="h2"><h2>Entraînement</h2><span class="num">' + (sem.length ? sem.length + (sem.length > 1 ? ' séances' : ' séance') + ' cette semaine, ' + duree(totalMin(sem)) : 'aucune séance cette semaine') + '</span></div><div class="grp">';
+  if (fait.length) h += '<div class="lg fait" data-c="etude">' + ROND + '<span class="tx"><b>Fait aujourd’hui</b><span class="num">' + fait.length + (fait.length > 1 ? ' séances' : ' séance') +
+    (totalMin(fait) ? ', ' + duree(totalMin(fait)) : '') + '</span></span></div>';
+  if (sujet){
+    var nb = seancesDe(sujet.id).length;
+    h += '<button class="lg" data-c="etude" data-a="sujet" data-id="' + esc(sujet.id) + '"><span class="bi">' + ico('cible') + '</span><span class="tx"><span class="sur">Suggestion · ' +
+      (nb ? 'déjà ' + nb + (nb > 1 ? ' séances' : ' séance') : 'jamais travaillé') + '</span><b>' + esc(nomSujet(sujet)) + '</b><span>' + esc(fmtSujet(sujet)) + '</span></span>' + CHEV + '</button>';
+  }
+  if (ep){
+    var n = ecart(pd(ep.date).k);
+    h += '<div class="lg" data-c="ecole"><span class="bi">' + ico('horloge') + '</span><span class="tx"><span class="sur">Prochaine épreuve</span><b>' + esc(ep.ecole) + '</b><span>' + esc(maj(ep.epreuve || '')) + '</span></span>' +
+      '<span class="dr num"><b>' + jMoins(n) + '</b>' + esc(dateCourte(pd(ep.date).k)) + '</span></div>';
+  }
+  h += '<div class="lg" style="padding-top:var(--e3);padding-bottom:var(--e3)"><button class="btn large" data-a="seance-neuve">' + ico('plus') + 'Noter une séance</button></div></div>';
+  return h;
 }
 /* TGV MAX : la réservation ouvre trente jours avant le départ */
 function reservations(){
@@ -1113,7 +1361,7 @@ function rAgenda(){
     $('ag-titre').textContent = 'Année';
     $('ag-sous').textContent = D.annuel ? 'Septembre 2026 → août 2027, au format du calendrier universitaire' :
       D.semaines.length + ' semaines · ' + (D.evenements || []).length + ' jalons';
-    rGrille(); rConges(); rAnnee(); return;
+    rGrille(); rVersConges(); rAnnee(); return;
   }
   if (!s){ $('se-jours').innerHTML = '<div class="vide">Aucune semaine au calendrier.</div>'; return; }
   $('ag-titre').textContent = 'Semaine du ' + dateCourte(s.lundi);
@@ -1121,6 +1369,16 @@ function rAgenda(){
   $('se-jours').innerHTML = joursHTML(s.lundi, 6, null);
   $('se-avenir').innerHTML = aVenir(8);
   rMes();
+}
+function rVersConges(){
+  var C = D.conges, s = 'Soldes, CTI face aux épreuves, absences à justifier, congés spéciaux';
+  if (C && Array.isArray(C.releves) && C.regles){
+    var ct = ctiEpreuves(), sp = (C.speciaux || []).filter(function(x){ return !CSP[x.id]; }).length;
+    s = (ct.liste.length ? 'CTI : ' + ct.couverts + ' sur ' + ct.liste.length + ' épreuves couvertes' : 'Aucune épreuve un jour d’entreprise') +
+      (sp ? ' · ' + sp + (sp > 1 ? ' congés spéciaux' : ' congé spécial') + ' à poser' : '');
+  }
+  $('an-vers').innerHTML = '<button class="lg" data-c="conges" data-a="nav" data-v="v-suivi" data-m="conges"><span class="bi">' + ico('conge') + '</span><span class="tx"><b>Congés, CTI et absences</b><span>' +
+    esc(s) + '</span></span>' + CHEV + '</button>';
 }
 var THEMES = [
   {nom:'Permis', c:'permis', re:/permis|code|conduite|lubek|neph/i},
@@ -1243,7 +1501,8 @@ function fJourAn(k){
   if (mj.length) h += '<div class="h2"><h2>iCloud et mes événements</h2><span>' + mj.length + '</span></div><div class="grp">' + mj.map(function(e){
     return e.debut ? '<div class="lg" data-c="' + cat(e.titre, true, e.src) + '"><span class="quand court num">' + esc(e.debut) + '</span><span class="pt"></span><span class="tx"><b>' + esc(e.titre) + '</b><span>' + esc(etiquetteMev(e)) + '</span></span></div>'
       : ligneJournee(e); }).join('') + '</div>';
-  if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e4)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
+  h += '<button class="btn plein large" style="margin-top:var(--e4)" data-a="mev-neuf" data-k="' + k + '">Ajouter un événement ce jour-là</button>';
+  if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e3)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
   $('f-corps').innerHTML = h;
 }
 /* ── congés : les soldes du portail RH tels quels (aucune projection), le solde saisi (prioritaire),
@@ -1264,7 +1523,7 @@ function chargerSpeciaux(){
   });
 }
 function noterSpeciaux(){
-  try { localStorage.setItem('cap27-conges-speciaux', JSON.stringify({v: 1, poses: CSP})); return true; }
+  try { localStorage.setItem('cap27-conges-speciaux', JSON.stringify({v: 1, poses: CSP})); syncToucher(); return true; }
   catch (e) { alert('Impossible d’enregistrer : le stockage de cet appareil est plein ou désactivé.'); return false; }
 }
 /* même calcul que moteur/annuel.cti_face_aux_epreuves : 1 épreuve = 1 jour (une fenêtre compte pour un jour),
@@ -1307,15 +1566,14 @@ function soldeReleve(r){
 }
 function rConges(){
   var C = D.conges, a = D.annuel;
-  if (!C || !Array.isArray(C.releves) || !C.regles){ $('an-conges').innerHTML = '<div class="grp"><div class="vide">Les compteurs ne sont pas dans ces données : régénère-les.</div></div>'; $('cg-sous').textContent = ''; return; }
+  if (!C || !Array.isArray(C.releves) || !C.regles){ $('an-conges').innerHTML = '<div class="grp"><div class="vide">Les compteurs ne sont pas dans ces données : régénère-les.</div></div>'; return; }
   var h = '', ct = ctiEpreuves(), n = ct.liste.length;
-  $('cg-sous').textContent = SOLDE ? 'solde saisi, prioritaire' : 'soldes du portail RH';
   if (SOLDE) h += '<div class="grp"><div class="stats num" style="grid-template-columns:repeat(2,1fr)">' +
     '<div><b>' + fj(SOLDE.cp) + '</b><span>j de CP au ' + esc(dateCourte(SOLDE.date)) + '</span></div>' +
     '<div><b>' + fj(SOLDE.cti) + '</b><span>j de CTI au ' + esc(dateCourte(SOLDE.date)) + '</span></div></div>' +
     '<div class="lg"><span class="tx"><b>Solde saisi, prioritaire</b><span>Lu le ' + esc(dateCourte(String(SOLDE.saisi_le || '').slice(0, 10) || SOLDE.date)) +
       ' ; il sert de référence aux épreuves qui suivent le ' + esc(dateCourte(SOLDE.date)) + '.</span></span></div></div>';
-  h += '<div class="h2"><h2>Soldes du portail</h2><span>tels quels</span></div><div class="grp">' + C.releves.map(function(r){
+  h += '<div class="h2"' + (SOLDE ? '' : ' style="margin-top:0"') + '><h2>Soldes du portail</h2><span>tels quels</span></div><div class="grp">' + C.releves.map(function(r){
     return '<div class="lg"><span class="quand court num">' + esc(dateCourte(r.date)) + '</span><span class="tx"><b class="num">CTI ' + esc(r.cti_heures) + ' h = ' + fj(r.cti_jours) + ' j</b>' +
       '<span>' + esc(soldeReleve(r)) + '</span>' + (r.remarque ? '<span style="color:var(--orange)">' + esc(r.remarque) + '</span>' : '') + '</span></div>';
   }).join('') + '</div><p class="pied">' + esc(C.source || '') + ' : aucune projection n’est ajoutée. 1 jour = ' + String(C.regles.heures_par_jour || 7.33).replace('.', ',') + ' h.</p>';
@@ -1344,7 +1602,7 @@ function rConges(){
         (x.remarque ? '<span>' + esc(x.remarque) + '</span>' : '') + '</span></button>' +
         (p ? '' : '<div style="padding:0 var(--e4) var(--e3)"><label class="chp"><span>Jour posé (facultatif), puis touche la ligne</span><input id="cs-date-' + esc(x.id) +
           '" type="date" min="2026-12-01" max="' + esc(x.a_poser_avant) + '"></label></div>');
-    }).join('') || '<div class="vide">Aucun congé spécial.</div>') + '</div><p class="pied">Compteurs distincts des CP et du CTI. Coché sur cet appareil uniquement.</p>';
+    }).join('') || '<div class="vide">Aucun congé spécial.</div>') + '</div><p class="pied">Compteurs distincts des CP et du CTI. ' + ouVit() + '.</p>';
   h += '<div class="h2"><h2>Solde lu sur le portail ou le bulletin</h2></div><div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
     '<div class="rangee"><label class="chp" style="flex:1"><span>CP (jours)</span><input id="cg-cp" type="text" inputmode="decimal" autocomplete="off" value="' +
       (SOLDE ? fj(SOLDE.cp) : '') + '" placeholder="0,000"></label>' +
@@ -1354,7 +1612,7 @@ function rConges(){
       esc(C.regles.fin_de_contrat || '2027-08-31') + '" value="' + esc(SOLDE ? SOLDE.date : AUJ) + '"></label>' +
     '<div class="rangee" style="margin-bottom:var(--e2)"><button class="btn plein" data-a="cg-ok">Enregistrer</button>' +
       (SOLDE ? '<button class="btn" data-a="cg-suppr">Revenir aux relevés</button>' : '') + '</div>' +
-    '<p class="pied" id="cg-msg">Gardé sur cet appareil uniquement. Le solde saisi est prioritaire : il devient la référence du CTI pour les épreuves qui suivent sa date.</p></div></div>';
+    '<p class="pied" id="cg-msg">' + ouVit() + '. Le solde saisi est prioritaire : il devient la référence du CTI pour les épreuves qui suivent sa date.</p></div></div>';
   if (C.regles.fin_de_contrat_note) h += '<p class="pied">' + esc(C.regles.fin_de_contrat_note) + '</p>';
   $('an-conges').innerHTML = h;
 }
@@ -1384,7 +1642,7 @@ function chargerSuivi(){
   SV = x && x.v === 1 ? suiviNet(x.dossiers) : {};
 }
 function noterSuivi(){
-  try { localStorage.setItem('cap27-suivi', JSON.stringify({v: 1, dossiers: SV})); }
+  try { localStorage.setItem('cap27-suivi', JSON.stringify({v: 1, dossiers: SV})); syncToucher(); }
   catch (e) { alert('Impossible d’enregistrer sur cet appareil : exporte ton suivi pour ne rien perdre.'); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
 }
@@ -1420,7 +1678,7 @@ function suiviHTML(k){
     return '<div class="lg mix"><div class="lm" style="cursor:default"><span class="tx"><b>' + esc(maj(quandFr(n.quand))) + '</b><span class="sv-note">' + esc(n.texte) + '</span></span></div>' +
       '<button class="btn cp" data-a="sv-oublier" data-c2="' + esc(k) + '" data-id="' + esc(n.id) + '" aria-label="Supprimer la note">Supprimer</button></div>';
   }).join('') + '</div>';
-  h += '<p class="pied">Gardé sur cet appareil uniquement, jamais publié. Réglages › Exporter pour le sauvegarder ou le passer sur un autre appareil.</p>';
+  h += '<p class="pied">' + ouVit() + '. ' + (syRelie() ? 'Réglages › Exporter pour en garder une copie.' : 'Réglages › Synchronisation pour le retrouver sur tes autres appareils.') + '</p>';
   return h;
 }
 function fusionnerSuivi(x){
@@ -1435,7 +1693,11 @@ function nbSuivi(){ var n = 0; Object.keys(SV).forEach(function(k){ var s = SV[k
 
 /* ══ Suivi ══ */
 function rSuivi(){
-  $('su-sous').textContent = 'Semaine du ' + dateCourte(lundiDe(AUJ));
+  ['habitudes', 'conges', 'argent'].forEach(function(m){ $('su-b-' + m).setAttribute('aria-pressed', SUVUE === m); $('su-' + m).hidden = SUVUE !== m; });
+  $('su-titre').textContent = {habitudes: 'Habitudes', conges: 'Congés', argent: 'Argent'}[SUVUE];
+  $('su-sous').textContent = SUVUE === 'conges' ? (SOLDE ? 'Solde saisi, prioritaire sur les relevés' : 'Soldes du portail RH, sans projection')
+    : SUVUE === 'argent' ? 'Virements au calendrier' : 'Semaine du ' + dateCourte(lundiDe(AUJ));
+  if (SUVUE === 'conges') rConges();
 
   function taux(n){ var f = 0, t = 0; for (var i = 1; i <= n; i++){ var p = plancher(plus(AUJ, -i)); f += p.faits; t += p.total; } return t ? Math.round(f / t * 100) : 0; }
   var t7 = taux(7), t30 = taux(30), e = t7 - t30, fr = '', i, pleins = 0;
@@ -1455,8 +1717,8 @@ function rSuivi(){
   $('su-series').innerHTML = SOCLE.map(function(s){ return ligneCoche(s, AUJ); }).join('');
 
   /* argent : mêmes clés qu’avant (date|18 premiers caractères du titre) */
-  var vir = (D.evenements || []).filter(function(ev){ return /virement|orthodont/i.test(ev.titre); }), du = 0, rendu = 0;
-  $('su-argent').innerHTML = vir.map(function(ev){
+  var vir = virements(), du = 0, rendu = 0;
+  $('su-argent-l').innerHTML = vir.map(function(ev){
     var m = ev.titre.match(/(\d+[.,]?\d*)\s*€/), montant = m ? parseFloat(m[1].replace(',', '.')) : 0;
     var cle = ev.date + '|' + ev.titre.slice(0, 18), ok = !!E.verse[cle], n = ecart(ev.date);
     if (/papa/i.test(ev.titre)){ du += montant; if (ok) rendu += montant; }
@@ -1582,7 +1844,7 @@ function rTextes(){
     var x = nomDossier(a.dossier), y = nomDossier(b.dossier); return x === y ? parTitre(a, b) : x.localeCompare(y, 'fr'); });
   var pris = {}, h = ''; T.forEach(function(t){ pris[t.titre.toLowerCase()] = 1; });
   var idees = IDEES.filter(function(i){ return !pris[i.toLowerCase()]; });
-  h += '<button class="btn plein large" data-a="texte-neuf">Nouveau texte</button>';
+  h += '<button class="btn plein large" data-a="texte-neuf">' + ico('plus') + 'Nouveau texte</button>';
   h += '<div class="h2"><h2>Génériques</h2><span>' + (gen.length ? gen.length + (gen.length > 1 ? ' textes' : ' texte') : '') + '</span></div>' +
     '<div class="grp">' + (gen.map(function(t){ return ligneTexte(t, ''); }).join('') ||
       '<div class="vide">Écris ici ce que tu recolles dans chaque formulaire : lettre type, présentation, adresse, numéro INE.</div>') + '</div>';
@@ -1590,7 +1852,7 @@ function rTextes(){
     '<div class="grp">' + aut.map(function(t){ return ligneTexte(t, nomDossier(t.dossier)); }).join('') + '</div>';
   if (idees.length) h += '<div class="h2"><h2>Idées de blocs</h2></div><div class="idees">' + idees.map(function(i){
     return '<button class="btn" data-a="texte-neuf" data-v="' + esc(i) + '">' + esc(i) + '</button>'; }).join('') + '</div>';
-  h += '<p class="pied" style="margin-top:var(--e5)">Enregistrés sur cet appareil uniquement. Tes fichiers, eux, sont dans iCloud Drive › CAP 27 › Dossiers de candidature.</p>';
+  h += '<p class="pied" style="margin-top:var(--e5)">' + ouVit() + '. Tes fichiers, eux, sont dans iCloud Drive › CAP 27 › Dossiers de candidature.</p>';
   $('do-textes').innerHTML = h;
 }
 function rDossiers(){
@@ -1599,9 +1861,11 @@ function rDossiers(){
   $('do-b').setAttribute('aria-pressed', DOVUE === 'banque'); $('do-b').hidden = !banque();
   $('do-liste').hidden = DOVUE !== 'cand'; $('do-textes').hidden = DOVUE !== 'textes'; $('do-banque').hidden = DOVUE !== 'banque';
   rTextes(); rBanque();
+  $('do-titre').textContent = {cand: 'Candidatures', textes: 'Textes à copier', banque: 'Entraînement'}[DOVUE];
+  if (DOVUE === 'textes') $('do-sous').textContent = T.length ? T.length + (T.length > 1 ? ' textes prêts à coller' : ' texte prêt à coller') : 'Écrits une fois, collés partout';
   var l = dossiersTries(), sa = salons().filter(function(s){ var p = pd(s.jusqua) || pd(s.date); return !p || p.k >= AUJ; }), h = '';
   var actifs = l.filter(function(c){ return c.etat === 'ouverte' || c.etat === 'urgente' || c.etat === 'critique'; }).length;
-  $('do-sous').textContent = l.length + (l.length > 1 ? ' candidatures' : ' candidature') + (actifs ? ' · ' + actifs + (actifs > 1 ? ' ouvertes' : ' ouverte') : '');
+  if (DOVUE === 'cand') $('do-sous').textContent = l.length + (l.length > 1 ? ' candidatures' : ' candidature') + (actifs ? ' · ' + actifs + (actifs > 1 ? ' ouvertes' : ' ouverte') : '');
   if (l.length){
     var po = portesAVenir(), ap = po.filter(aPoser).length, vues = POV ? po : po.slice(0, 6);
     h += '<div class="h2" style="margin-top:0"><h2>Portes ouvertes à venir</h2><span class="num">' + (po.length ? po.length + (po.length > 1 ? ' dates' : ' date') +
@@ -1658,7 +1922,7 @@ function chargerMes(){
   MES = x && x.v === 1 && Array.isArray(x.evenements) ? x.evenements.map(mevNet).filter(Boolean) : [];
 }
 function noterMes(){
-  try { localStorage.setItem('cap27-mes-evenements', JSON.stringify({v: 1, evenements: MES})); return true; }
+  try { localStorage.setItem('cap27-mes-evenements', JSON.stringify({v: 1, evenements: MES})); syncToucher(); return true; }
   catch (e) { alert('Impossible d’enregistrer sur cet appareil (stockage plein ou navigation privée).'); return false; }
 }
 function mevDe(id){ return MES.filter(function(x){ return x.id === id; })[0] || null; }
@@ -1757,7 +2021,7 @@ function fMev(){
     : {titre: '', date: F.k || AUJ, journee: 'non', debut: '', fin: '', lieu: '', note: ''});
   F.brouillon = d;
   $('f-titre').textContent = x ? 'Modifier l’événement' : 'Nouvel événement';
-  $('f-sous').textContent = 'Enregistré sur cet appareil, puis dans ton calendrier iPhone';
+  $('f-sous').textContent = (syRelie() ? 'Synchronisé entre tes appareils' : 'Enregistré sur cet appareil') + ', puis dans ton calendrier iPhone';
   $('f-corps').innerHTML = '<div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
     '<label class="chp"><span>Titre</span><input id="mv-titre" type="text" maxlength="120" autocomplete="off" value="' + esc(d.titre) + '"></label>' +
     '<div class="rangee"><label class="chp" style="flex:1"><span>Date</span><input id="mv-date" type="date" value="' + esc(d.date) + '"></label>' +
@@ -1841,7 +2105,7 @@ function chargerEnt(){
   ENT = x && x.v === 1 && Array.isArray(x.seances) ? x.seances.map(seanceNette).filter(Boolean) : [];
 }
 function noterEnt(){
-  try { localStorage.setItem('cap27-entrainement', JSON.stringify({v: 1, seances: ENT})); return true; }
+  try { localStorage.setItem('cap27-entrainement', JSON.stringify({v: 1, seances: ENT})); syncToucher(); return true; }
   catch (e) { alert('Impossible d’enregistrer sur cet appareil (stockage plein ou navigation privée).'); return false; }
 }
 function seancesDe(id){ return ENT.filter(function(x){ return !id || x.sujet === id; }).sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.modifie < b.modifie ? 1 : -1); }); }
@@ -1883,7 +2147,7 @@ function rBanque(){
   ecoles.sort(function(a, c){ return a.localeCompare(c, 'fr'); });
   var ok = function(x){ return (!BQ.m || x.matiere === BQ.m) && (!BQ.e || x.ecole === BQ.e); };
   var toutes = seancesDe(''), avecProf = toutes.filter(function(x){ return x.prof; }).length, h = '';
-  h += '<button class="btn plein large" data-a="seance-neuve">Noter une séance</button>';
+  h += '<button class="btn plein large" data-a="seance-neuve">' + ico('plus') + 'Noter une séance</button>';
   h += '<p class="pied">' + (toutes.length ? toutes.length + (toutes.length > 1 ? ' séances' : ' séance') + ', ' + duree(totalMin(toutes)) + ' au total' +
     (avecProf ? ', dont ' + avecProf + ' avec ton prof' : '') + '.' : 'Aucune séance notée pour l’instant.') + '</p>';
   h += pastillesBq('m', Object.keys(mat).map(function(k){ return [k, mat[k]]; }));
@@ -1913,7 +2177,7 @@ function rBanque(){
   if (toutes.length) h += '<div class="h2"><h2>Journal</h2><span>' + (toutes.length > 8 ? '8 dernières' : '') + '</span></div><div class="grp">' +
     toutes.slice(0, 8).map(function(x){ return ligneSeance(x, true); }).join('') + '</div>';
   h += '<p class="pied" style="margin-top:var(--e5)">Les PDF téléchargés sont dans iCloud Drive › CAP 27 › ' + esc(b.racine_icloud || 'Banque d’exercices') +
-    '. Ici, seulement les liens officiels des écoles. Le journal reste sur cet appareil : Réglages › Exporter pour le sauvegarder.</p>';
+    '. Ici, seulement les liens officiels des écoles. ' + (syRelie() ? 'Le journal est synchronisé entre tes appareils.' : 'Le journal reste sur cet appareil : Réglages › Synchronisation pour le retrouver partout.') + '</p>';
   $('do-banque').innerHTML = h;
 }
 function hote(u){ var m = /^https?:\/\/(?:www\.)?([^\/]+)/i.exec(u || ''); return m ? m[1] : ''; }
@@ -1943,7 +2207,7 @@ function fSeance(){
     : {sujet: F.sujet || '', date: AUJ, minutes: '', score: '', notes: '', prof: 'non'});
   F.brouillon = d;
   $('f-titre').textContent = x ? 'Séance du ' + dateCourte(x.date) : 'Nouvelle séance';
-  $('f-sous').textContent = 'Enregistrée sur cet appareil uniquement';
+  $('f-sous').textContent = syRelie() ? 'Synchronisée entre tes appareils' : 'Enregistrée sur cet appareil uniquement';
   var mat = matieresBq(), opts = '<option value="">Choisis un sujet</option>' + Object.keys(mat).map(function(k){
     var l = sujetsBq().filter(function(s){ return s.matiere === k; });
     return l.length ? '<optgroup label="' + esc(mat[k]) + '">' + l.map(function(s){
@@ -1969,6 +2233,398 @@ function fusionnerEnt(l){
   var n = 0;
   l.forEach(function(x){ var a = seanceDe(x.id); if (!a){ ENT.push(x); n++; } else if (x.modifie > a.modifie){ ENT[ENT.indexOf(a)] = x; n++; } });
   return n;
+}
+/* ══ Synchronisation multi-appareils ══
+   Tout ce que l'app garde dans localStorage (coches, pièces, virements, réservations, préférences, textes,
+   avancement des candidatures, soldes et congés spéciaux, mes événements, journal d'entraînement) est le même
+   sur l'iPhone, l'iPad et le PC. Le stockage distant est UN fichier, donnees.json, dans un dépôt GitHub PRIVÉ
+   (cap27-donnees), lu et écrit par l'API « contents » avec le sha du fichier pour la concurrence optimiste.
+   Le jeton fine-grained est créé et collé par Aliyy : il vit sous « cap27-jeton » dans le localStorage de
+   l'appareil, n'est jamais réaffiché, jamais exporté, jamais synchronisé, jamais dans le dépôt public.
+   Principe : un JOURNAL { type: { clé: {maj, v} | {maj, supp:1} } } — chaque élément a un identifiant et une
+   date de modification, une suppression laisse une pierre tombale. On ne compare jamais deux fichiers entiers :
+   la fusion se fait élément par élément, le plus récent gagne. Les clés de stockage existantes ne changent pas :
+   le journal (« cap27-sync-journal ») se déduit d'elles par différence à chaque écriture. */
+/* synchro:debut — fonctions pures, testées par tests/test_moteur.py (node) */
+var SY_EPOQUE = '2026-01-01T00:00:00.000Z', SY_TABLES = ['coches', 'velo', 'verse', 'pieces', 'reserve'];
+var SY_TYPES = SY_TABLES.concat(['ui', 'textes', 'suivi-faits', 'suivi-perso', 'suivi-notes', 'conges', 'conges-speciaux', 'evenements', 'seances']);
+var SY_OUBLI = 400 * 864e5;   /* une pierre tombale est oubliée après 400 jours */
+function syObj(x){ return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+function syListe(x){ return Array.isArray(x) ? x : []; }
+function syLire(lire, cle){ var x; try { x = JSON.parse(lire(cle) || 'null'); } catch (e) { x = null; } return syObj(x); }
+function syA(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+function syStable(v){
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return '[' + v.map(syStable).join(',') + ']';
+  return '{' + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ':' + syStable(v[k]); }).join(',') + '}';
+}
+function syDate(s){ var t = typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) ? Date.parse(s) : NaN; return isNaN(t) ? '' : new Date(t).toISOString(); }
+function sySans(o, k){ var r = {}; Object.keys(o).forEach(function(c){ if (c !== k) r[c] = o[c]; }); return r; }
+function syAvec(id, v){ var r = {id: id}; v = syObj(v); Object.keys(v).forEach(function(c){ if (c !== 'id') r[c] = v[c]; }); return r; }
+/* deux valeurs égales ? L'heure du dernier import iCloud (« synchro ») change toutes les heures sur chaque
+   appareil : tant que l'événement est synchronisé des deux côtés, elle ne vaut pas une modification. */
+function syMeme(type, a, b){
+  if (type === 'evenements' && a && b && a.synchro && b.synchro) return syStable(sySans(a, 'synchro')) === syStable(sySans(b, 'synchro'));
+  return syStable(a) === syStable(b);
+}
+/* photographie du stockage : { type: { clé: {v, t} } } — t : la date que l'élément porte déjà, s'il en porte une */
+function syPhoto(lire){
+  var P = {}, x;
+  function pose(type, cle, v, t){ if (typeof cle === 'string' && cle && cle.length <= 500 && cle !== '__proto__') P[type][cle] = {v: v, t: syDate(t)}; }
+  SY_TYPES.forEach(function(t){ P[t] = {}; });
+  x = syLire(lire, 'cap27');
+  SY_TABLES.forEach(function(tb){ var m = syObj(x[tb]); Object.keys(m).forEach(function(k){ if (m[k]) pose(tb, k, m[k]); }); });
+  x = syLire(lire, 'cap27-ui');
+  Object.keys(x).forEach(function(k){ pose('ui', k, x[k]); });
+  x = syLire(lire, 'cap27-textes');
+  syListe(x.textes).forEach(function(t){ if (t && typeof t.id === 'string') pose('textes', t.id, sySans(t, 'id'), t.modifie); });
+  x = syObj(syLire(lire, 'cap27-suivi').dossiers);
+  Object.keys(x).forEach(function(d){
+    var s = syObj(x[d]), f = syObj(s.faits);
+    if (d.indexOf('\t') >= 0) return;
+    Object.keys(f).forEach(function(e){ if (f[e]) pose('suivi-faits', d + '\t' + e, f[e], f[e]); });
+    syListe(s.perso).forEach(function(p){ if (p && typeof p.id === 'string') pose('suivi-perso', d + '\t' + p.id, sySans(p, 'id'), p.fait); });
+    syListe(s.notes).forEach(function(n){ if (n && typeof n.id === 'string') pose('suivi-notes', d + '\t' + n.id, sySans(n, 'id'), n.quand); });
+  });
+  x = syLire(lire, 'cap27-conges');
+  if (Object.keys(x).length) pose('conges', 'solde', x, x.saisi_le);
+  x = syObj(syLire(lire, 'cap27-conges-speciaux').poses);
+  Object.keys(x).forEach(function(k){ if (x[k] && typeof x[k] === 'object') pose('conges-speciaux', k, x[k], x[k].le); });
+  syListe(syLire(lire, 'cap27-mes-evenements').evenements).forEach(function(e){ if (e && typeof e.id === 'string') pose('evenements', e.id, sySans(e, 'id'), e.modifie); });
+  syListe(syLire(lire, 'cap27-entrainement').seances).forEach(function(e){ if (e && typeof e.id === 'string') pose('seances', e.id, sySans(e, 'id'), e.modifie); });
+  return P;
+}
+/* une modification locale l'emporte toujours sur ce que l'appareil connaissait, même si son horloge retarde */
+function syApres(maintenant, avant){
+  if (!avant || maintenant > avant) return maintenant;
+  var t = Date.parse(avant); return isNaN(t) ? maintenant : new Date(t + 1).toISOString();
+}
+/* met le journal à jour d'après le stockage : nouvel élément, valeur changée, élément disparu (pierre tombale).
+   Un type que le journal ne connaît pas encore est une MIGRATION : ses éléments gardent leur propre date
+   (ou une date ancienne commune), pour ne jamais écraser une version plus récente venue d'un autre appareil. */
+function syJournal(journal, photo, maintenant){
+  var J = {}, change = false;
+  journal = syObj(journal);
+  Object.keys(journal).forEach(function(t){ var m = syObj(journal[t]); J[t] = {}; Object.keys(m).forEach(function(k){ J[t][k] = m[k]; }); });
+  Object.keys(photo).forEach(function(t){
+    var neuf = !J[t], m = J[t] = J[t] || {}, p = photo[t];
+    if (neuf) change = true;
+    Object.keys(p).forEach(function(k){
+      var e = syA(m, k) ? m[k] : null;
+      if (!e){ m[k] = {maj: neuf ? (p[k].t || SY_EPOQUE) : maintenant, v: p[k].v}; change = true; }
+      else if (e.supp || !syMeme(t, e.v, p[k].v)){ m[k] = {maj: syApres(maintenant, e.maj), v: p[k].v}; change = true; }
+    });
+    Object.keys(m).forEach(function(k){
+      if (!m[k].supp && !syA(p, k)){ m[k] = {maj: syApres(maintenant, m[k].maj), supp: 1}; change = true; }
+    });
+  });
+  return {journal: J, change: change};
+}
+function syElt(e){ return e && typeof e === 'object' && syDate(e.maj) === e.maj && (e.supp ? true : syA(e, 'v')) ? e : null; }
+function syPareil(x, y){ return x.maj === y.maj && !!x.supp === !!y.supp && (x.supp || syStable(x.v) === syStable(y.v)); }
+/* le plus récent gagne ; à date égale, la valeur l'emporte sur la suppression, puis un ordre fixe (les deux
+   appareils choisissent donc le même gagnant) */
+function syGagne(x, y){
+  if (!y) return true; if (!x) return false;
+  if (x.maj !== y.maj) return x.maj > y.maj;
+  if (!!x.supp !== !!y.supp) return !x.supp;
+  return x.supp ? true : syStable(x.v) >= syStable(y.v);
+}
+/* fusion élément par élément de deux journaux. changeA / changeB : le résultat diffère-t-il de a / de b ? */
+function syFusion(a, b, maintenant){
+  var J = {}, ca = false, cb = false, limite = maintenant ? new Date(Date.parse(maintenant) - SY_OUBLI).toISOString() : '';
+  a = syObj(a); b = syObj(b);
+  Object.keys(a).concat(Object.keys(b)).forEach(function(t){
+    if (J[t] || t === '__proto__') return;
+    J[t] = {};
+    var ma = syObj(a[t]), mb = syObj(b[t]);
+    Object.keys(ma).concat(Object.keys(mb)).forEach(function(k){
+      if (syA(J[t], k) || k === '__proto__') return;
+      var x = syA(ma, k) ? syElt(ma[k]) : null, y = syA(mb, k) ? syElt(mb[k]) : null, g;
+      if (!x && !y) return;
+      g = syGagne(x, y) ? x : y;
+      if (g.supp && limite && g.maj < limite){ if (x) ca = true; return; }   /* oubliée : on n'en reparle plus */
+      J[t][k] = g;
+      if (!x || !syPareil(x, g)) ca = true;
+      if (!y || !syPareil(y, g)) cb = true;
+    });
+  });
+  return {journal: J, changeA: ca, changeB: cb};
+}
+function syVivants(journal, type){
+  var m = syObj(syObj(journal)[type]), r = {};
+  Object.keys(m).forEach(function(k){ if (m[k] && !m[k].supp && k !== '__proto__') r[k] = m[k].v; });
+  return r;
+}
+/* ce qu'il faut écrire dans le stockage pour qu'il reflète le journal : { clé de stockage: texte | null }.
+   Seules les clés dont le contenu change sont renvoyées ; « cap27 » garde ses champs inconnus. */
+function syEcrire(journal, lire){
+  var P = syPhoto(lire), out = {}, x;
+  function differe(types){
+    return types.some(function(t){
+      var p = P[t] || {}, b = syVivants(journal, t), ka = Object.keys(p);
+      return ka.length !== Object.keys(b).length || ka.some(function(k){ return !syA(b, k) || !syMeme(t, p[k].v, b[k]); });
+    });
+  }
+  function liste(t){ var v = syVivants(journal, t); return Object.keys(v).sort().map(function(k){ return syAvec(k, v[k]); }); }
+  if (differe(SY_TABLES)){ x = syLire(lire, 'cap27'); SY_TABLES.forEach(function(tb){ x[tb] = syVivants(journal, tb); }); out['cap27'] = JSON.stringify(x); }
+  if (differe(['ui'])) out['cap27-ui'] = JSON.stringify(syVivants(journal, 'ui'));
+  if (differe(['textes'])) out['cap27-textes'] = JSON.stringify({v: 1, textes: liste('textes')});
+  if (differe(['suivi-faits', 'suivi-perso', 'suivi-notes'])){
+    var ds = {}, dos = function(k){ var i = k.lastIndexOf('\t'), d = k.slice(0, Math.max(0, i)); if (i < 1) return null;
+      ds[d] = ds[d] || {faits: {}, perso: [], notes: []}; return {s: ds[d], id: k.slice(i + 1)}; };
+    x = syVivants(journal, 'suivi-faits');
+    Object.keys(x).sort().forEach(function(k){ var r = dos(k); if (r) r.s.faits[r.id] = x[k]; });
+    ['perso', 'notes'].forEach(function(n){
+      var v = syVivants(journal, 'suivi-' + n);
+      Object.keys(v).sort().forEach(function(k){ var r = dos(k); if (r) r.s[n].push(syAvec(r.id, v[k])); });
+    });
+    out['cap27-suivi'] = JSON.stringify({v: 1, dossiers: ds});
+  }
+  if (differe(['conges'])){ x = syVivants(journal, 'conges'); out['cap27-conges'] = syA(x, 'solde') ? JSON.stringify(x.solde) : null; }
+  if (differe(['conges-speciaux'])) out['cap27-conges-speciaux'] = JSON.stringify({v: 1, poses: syVivants(journal, 'conges-speciaux')});
+  if (differe(['evenements'])) out['cap27-mes-evenements'] = JSON.stringify({v: 1, evenements: liste('evenements')});
+  if (differe(['seances'])) out['cap27-entrainement'] = JSON.stringify({v: 1, seances: liste('seances')});
+  return out;
+}
+/* le fichier distant : le journal, et qui l'a écrit en dernier. Jamais le jeton. */
+function syDoc(journal, appareil, maintenant){
+  return {v: 1, app: 'cap27', maj: maintenant, appareil: {id: String(appareil.id || ''), nom: String(appareil.nom || '').slice(0, 60)}, elements: journal};
+}
+function syElements(doc){ return doc && typeof doc === 'object' && doc.v === 1 && doc.app === 'cap27' && doc.elements && typeof doc.elements === 'object' && !Array.isArray(doc.elements) ? doc.elements : null; }
+function syB64(s){
+  var o = new TextEncoder().encode(s), b = '', i;
+  for (i = 0; i < o.length; i += 0x8000) b += String.fromCharCode.apply(null, o.subarray(i, i + 0x8000));
+  return btoa(b);
+}
+function syDeB64(s){
+  var b = atob(String(s).replace(/\s+/g, '')), o = new Uint8Array(b.length), i;
+  for (i = 0; i < b.length; i++) o[i] = b.charCodeAt(i);
+  return new TextDecoder().decode(o);
+}
+/* un jeton fine-grained commence par github_pat_ ; un jeton classique (ghp_) ouvrirait tous les dépôts : refusé */
+function syJetonValide(j){ return typeof j === 'string' && /^github_pat_[A-Za-z0-9_]{20,}$/.test(j); }
+/* synchro:fin */
+
+/* synchro-moteur:debut — le dialogue avec GitHub. Dépend de localStorage, fetch, navigator, et de deux crochets
+   de l'app : syApresApplication() (relire le stockage, redessiner) et syPeindre() (l'indicateur). */
+var SY_API = 'https://api.github.com/repos/', SY_DEPOT = 'aliyymoussaoui-oss/cap27-donnees', SY_FICHIER = 'donnees.json';
+var SY_CAUSES = {
+  jeton: 'jeton refusé par GitHub (expiré, révoqué ou mal copié)',
+  droits: 'le jeton n’a pas la permission « Contents : Read and write » sur ce dépôt',
+  depot: 'dépôt introuvable : le jeton doit donner accès à cap27-donnees',
+  quota: 'limite de requêtes GitHub atteinte, nouvel essai dans quelques minutes',
+  format: 'le fichier distant est illisible (rien n’a été écrasé)',
+  conflit: 'trop de modifications en même temps, nouvel essai automatique',
+  stockage: 'le stockage de cet appareil est plein ou désactivé',
+  reseau: 'hors ligne : synchro au retour du réseau',
+  http: 'GitHub a répondu par une erreur'
+};
+var SY = {etat: 'off', cause: '', code: '', enCours: false, encore: false, minuterie: null, relance: null, meta: null};
+function syLs(c){ try { return localStorage.getItem(c); } catch (e) { return null; } }
+function syPoser(c, v){ try { if (v == null) localStorage.removeItem(c); else localStorage.setItem(c, v); return true; } catch (e) { return false; } }
+function syJeton(){ return syLs('cap27-jeton') || ''; }
+function syNomAppareil(){
+  var u = (typeof navigator !== 'undefined' && navigator.userAgent) || '', tactile = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1;
+  return /iPhone/.test(u) ? 'iPhone' : (/iPad/.test(u) || (/Macintosh/.test(u) && tactile)) ? 'iPad' : /Android/.test(u) ? 'Android' :
+    /Windows/.test(u) ? 'PC' : /Macintosh/.test(u) ? 'Mac' : 'Appareil';
+}
+function syMeta(){
+  if (SY.meta) return SY.meta;
+  var m = syLire(syLs, 'cap27-sync'), a = syObj(m.appareil);
+  SY.meta = {v: 1, appareil: {id: typeof a.id === 'string' && a.id ? a.id : Math.random().toString(16).slice(2, 10), nom: typeof a.nom === 'string' && a.nom ? a.nom : syNomAppareil()},
+    vu: syDate(m.vu), attente: m.attente === true, dernier: m.dernier && typeof m.dernier === 'object' ? {nom: String(m.dernier.nom || ''), maj: syDate(m.dernier.maj)} : null};
+  return SY.meta;
+}
+function syNoterMeta(){ syPoser('cap27-sync', JSON.stringify(syMeta())); }
+function syEtat(etat, code, detail){
+  SY.etat = etat; SY.code = code || ''; SY.cause = code ? (SY_CAUSES[code] || code) + (detail ? ' (' + detail + ')' : '') : '';
+  syPeindre();
+}
+/* le stockage a peut-être changé : on met le journal à jour, tout de suite et sans réseau */
+function syRelever(){
+  var r = syJournal(syLire(syLs, 'cap27-sync-journal'), syPhoto(syLs), new Date().toISOString());
+  if (r.change){
+    if (!syPoser('cap27-sync-journal', JSON.stringify(r.journal))) r.plein = true;
+    syMeta().attente = true; syNoterMeta();
+  }
+  return r;
+}
+/* à appeler après chaque écriture locale : la synchro part quelques secondes plus tard, pour grouper les gestes */
+function syncToucher(){
+  var r = syRelever();
+  if (!r.change || !syJeton()) return;
+  if (SY.enCours){ SY.encore = true; return; }
+  if (SY.etat !== 'erreur' || SY.code === 'conflit' || SY.code === 'quota' || SY.code === 'http') syEtat('attente', typeof navigator !== 'undefined' && navigator.onLine === false ? 'reseau' : '');
+  clearTimeout(SY.minuterie); SY.minuterie = setTimeout(synchroniser, 4000);
+}
+function syErreur(code, detail){ var e = new Error(code); e.sy = code; e.detail = detail || ''; return e; }
+function syAppel(methode, chemin, corps, brut){
+  var o = {method: methode, cache: 'no-store', headers: {'Accept': brut ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + syJeton(), 'X-GitHub-Api-Version': '2022-11-28'}};
+  if (corps){ o.body = JSON.stringify(corps); o.headers['Content-Type'] = 'application/json'; }
+  return fetch(SY_API + SY_DEPOT + chemin, o).catch(function(){ throw syErreur('reseau'); });
+}
+function syRefus(r){
+  if (r.status === 401) return syErreur('jeton');
+  if (r.status === 403 || r.status === 429) return syErreur(r.headers && r.headers.get && r.headers.get('x-ratelimit-remaining') === '0' || r.status === 429 ? 'quota' : 'droits');
+  if (r.status === 404) return syErreur('depot');
+  return syErreur('http', String(r.status));
+}
+/* lit donnees.json : {elements, sha, doc}. elements = {} et sha = null si le fichier n'existe pas encore. */
+async function syDistant(){
+  var r = await syAppel('GET', '/contents/' + SY_FICHIER), j, texte, doc, el;
+  if (r.status === 404){
+    /* fichier absent, ou dépôt invisible pour ce jeton ? on regarde le dépôt lui-même */
+    var d = await syAppel('GET', '');
+    if (!d.ok) throw syRefus(d);
+    return {elements: {}, sha: null, doc: null};
+  }
+  if (!r.ok) throw syRefus(r);
+  try { j = await r.json(); } catch (e) { throw syErreur('format'); }
+  if (!j || typeof j.sha !== 'string') throw syErreur('format');
+  if (j.encoding === 'base64' && typeof j.content === 'string' && j.content) texte = syDeB64(j.content);
+  else if (j.size > 0){   /* au-delà de 1 Mo l'API ne renvoie plus le contenu en base64 : on le demande brut */
+    var b = await syAppel('GET', '/contents/' + SY_FICHIER, null, true);
+    if (!b.ok) throw syRefus(b);
+    texte = await b.text();
+  } else texte = '';
+  if (!texte.trim()) return {elements: {}, sha: j.sha, doc: null};
+  try { doc = JSON.parse(texte); } catch (e) { throw syErreur('format'); }
+  el = syElements(doc);
+  if (!el) throw syErreur('format');
+  return {elements: el, sha: j.sha, doc: doc};
+}
+/* écrit donnees.json. Renvoie false si le fichier a changé entre-temps (sha périmé) : il faut relire et refusionner. */
+async function syPousser(journal, sha){
+  var m = syMeta(), maintenant = new Date().toISOString();
+  var corps = {message: 'Cap 27 : synchro depuis ' + m.appareil.nom, content: syB64(JSON.stringify(syDoc(journal, m.appareil, maintenant)))};
+  if (sha) corps.sha = sha;
+  var r = await syAppel('PUT', '/contents/' + SY_FICHIER, corps);
+  if (r.status === 409 || r.status === 422) return false;
+  if (!r.ok) throw syRefus(r);
+  m.dernier = {nom: m.appareil.nom, maj: maintenant};
+  return true;
+}
+/* une passe complète : relire le distant, fusionner élément par élément, appliquer ici, pousser si besoin.
+   Rejouée (jusqu'à 6 fois) si un autre appareil a écrit entre la lecture et l'écriture. */
+async function synchroniser(){
+  if (!syJeton()){ syEtat('off'); return false; }
+  if (SY.enCours){ SY.encore = true; return false; }
+  clearTimeout(SY.minuterie); clearTimeout(SY.relance);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false){ syEtat('attente', 'reseau'); return false; }
+  SY.enCours = true; SY.encore = false; syEtat('cours');
+  var m = syMeta(), ok = false, essai, d, f, local, maintenant;
+  try {
+    for (essai = 0; essai < 6 && !ok; essai++){
+      if (essai) await new Promise(function(res){ setTimeout(res, 300 * essai + Math.random() * 400); });
+      d = await syDistant();
+      maintenant = new Date().toISOString();
+      local = syRelever(); if (local.plein) throw syErreur('stockage');
+      f = syFusion(local.journal, d.elements, maintenant);
+      if (f.changeA){
+        if (!syPoser('cap27-sync-journal', JSON.stringify(f.journal))) throw syErreur('stockage');
+        var ecr = syEcrire(f.journal, syLs), cles = Object.keys(ecr);
+        cles.forEach(function(c){ if (!syPoser(c, ecr[c])) throw syErreur('stockage'); });
+        if (cles.length){
+          syApresApplication();
+          /* relire l'état a pu le retoucher (import iCloud rapproché) : on repart du journal à jour */
+          f = syFusion(syRelever().journal, d.elements, maintenant);
+        }
+      }
+      if (d.doc && d.doc.appareil) m.dernier = {nom: String(d.doc.appareil.nom || ''), maj: syDate(d.doc.maj)};
+      ok = (f.changeB || !d.sha) ? await syPousser(f.journal, d.sha) : true;
+    }
+    if (!ok) throw syErreur('conflit');
+    m.vu = new Date().toISOString(); m.attente = false; syNoterMeta();
+    syEtat('ok');
+  } catch (e) {
+    syNoterMeta();
+    if (e && e.sy === 'reseau') syEtat('attente', 'reseau');
+    else syEtat('erreur', (e && e.sy) || 'http', e && e.detail);
+    if (!e || e.sy === 'reseau' || e.sy === 'conflit' || e.sy === 'quota' || e.sy === 'http' || !e.sy)
+      SY.relance = setTimeout(synchroniser, e && e.sy === 'reseau' ? 60000 : 300000);
+  }
+  SY.enCours = false;
+  if (ok && SY.encore){ SY.encore = false; SY.minuterie = setTimeout(synchroniser, 1500); }
+  return ok;
+}
+/* synchro-moteur:fin */
+/* ── la synchro vue par l'app : indicateur, feuille Réglages › Synchronisation ── */
+function syApresApplication(){
+  charger(); chargerTextes(); chargerSuivi(); chargerSolde(); chargerSpeciaux(); chargerEnt(); chargerMes();
+  if (D) preparer();
+  rendre();
+}
+function syRelie(){ return !!syJeton(); }
+/* où vivent les données saisies : la phrase change dès que l'appareil est relié */
+function ouVit(){ return syRelie() ? 'Synchronisé entre tes appareils (dépôt privé), jamais publié' : 'Gardé sur cet appareil uniquement, jamais publié'; }
+function syHeure(v){ var t = new Date(v || ''); return isNaN(t) ? '' : p2(t.getHours()) + ':' + p2(t.getMinutes()); }
+function syQuand(v){ var t = new Date(v || ''); if (isNaN(t)) return ''; var k = iso(t); return (k === AUJ ? 'aujourd’hui' : jourCourt(k)) + ' à ' + syHeure(v); }
+function syLibelle(){
+  var m = syMeta(), e = SY.etat;
+  if (!syRelie()) return {cls: 'off', court: 'Synchro non reliée', long: 'Cet appareil n’est pas relié : ses données restent ici.'};
+  if (e === 'cours') return {cls: 'cours', court: 'Synchronisation…', long: 'Synchronisation en cours…'};
+  if (e === 'erreur') return {cls: 'erreur', court: 'Erreur : ' + SY.cause, long: 'Erreur : ' + SY.cause + '.'};
+  if (e === 'attente' || m.attente || !m.vu) return {cls: 'attente', court: 'En attente' + (SY.code === 'reseau' ? ' (hors ligne)' : ''),
+    long: 'En attente : ' + (SY.cause || 'des modifications restent à envoyer') + '.'};
+  return {cls: 'ok', court: 'Synchronisé à ' + syHeure(m.vu), long: 'Synchronisé ' + syQuand(m.vu) + '.'};
+}
+function syStatutHTML(){
+  var m = syMeta(), l = syLibelle();
+  return champ('État', '<span class="sy ' + l.cls + '" style="min-height:0"><i></i><span>' + esc(maj(l.cls === 'erreur' ? 'Erreur' : l.court)) + '</span></span>') +
+    (l.cls === 'erreur' || l.cls === 'attente' ? '<div class="lg"><span class="tx"><span class="et' + (l.cls === 'erreur' ? ' neg' : '') + '">' + esc(maj(l.long)) + '</span></span></div>' : '') +
+    champ('Dernière synchro', m.vu ? esc(maj(syQuand(m.vu))) : 'Jamais', 'num') +
+    champ('Dernier appareil à avoir écrit', m.dernier && m.dernier.nom ? esc(m.dernier.nom) + (m.dernier.maj ? '<br>' + esc(syQuand(m.dernier.maj)) : '') : 'Aucun pour l’instant', 'num') +
+    '<button class="lg" data-a="sy-nom"><span class="tx"><b>Cet appareil</b></span><span class="dr">' + esc(m.appareil.nom) + '</span>' + CHEV + '</button>' +
+    champ('Jeton', 'Enregistré ici, masqué');
+}
+function syPeindre(){
+  if (typeof document === 'undefined') return;
+  var l = syLibelle();
+  qsa('[data-sy]').forEach(function(el){
+    el.hidden = l.cls === 'off';
+    el.className = 'sy ' + l.cls;
+    el.title = l.long;
+    el.innerHTML = '<i></i><span>' + esc(l.court) + '</span>';
+  });
+  if ($('sy-statut')) $('sy-statut').innerHTML = syStatutHTML();
+  if ($('pl-sync')) $('pl-sync').innerHTML = '<button class="lg" data-a="sync"><span class="tx"><b>' + (syRelie() ? 'Cet appareil est relié' : 'Relier cet appareil') + '</b><span>' +
+    esc(syRelie() ? l.long : 'Mêmes données sur l’iPhone, l’iPad et le PC, dans ton dépôt privé cap27-donnees.') + '</span></span>' + CHEV + '</button>';
+}
+var SY_GUIDE = [
+  'Sur github.com, connecté à ton compte : photo de profil › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.',
+  'Token name : « Cap 27 synchro ». Expiration : Custom, dans un an.',
+  'Repository access : « Only select repositories », puis choisis cap27-donnees — lui seul.',
+  'Permissions › Repository permissions › Contents : « Read and write ». Rien d’autre (Metadata se coche tout seul).',
+  'Generate token, puis copie le jeton (il commence par github_pat_) : GitHub ne le montre qu’une fois.',
+  'Colle-le ci-dessous. Refais ce collage sur chaque appareil (iPhone, iPad, PC) : le même jeton sert partout.'
+];
+function fSync(){
+  var relie = syRelie() && !F.remplacer, m = syMeta(), h = '';
+  $('f-titre').textContent = 'Synchronisation';
+  $('f-sous').textContent = relie ? 'iPhone, iPad et PC : les mêmes données' : 'Relier cet appareil à ton dépôt privé';
+  if (relie){
+    h += '<div class="grp" id="sy-statut">' + syStatutHTML() + '</div>' +
+      '<button class="btn plein large" style="margin-top:var(--e3)" data-a="sy-maintenant">Synchroniser maintenant</button>' +
+      '<p class="pied">À l’ouverture, au retour sur l’app et quelques secondes après chaque modification, l’app fusionne tes données élément par élément avec le fichier donnees.json de ton dépôt privé cap27-donnees : le plus récent gagne, rien n’est écrasé en bloc. Hors ligne, les modifications attendent le retour du réseau.</p>' +
+      '<div class="rangee" style="margin-top:var(--e4)"><button class="btn" data-a="sy-remplacer">Remplacer le jeton</button>' +
+      '<button class="btn danger" data-a="sy-deconnecter">Déconnecter cet appareil</button></div>' +
+      '<p class="pied">Le jeton expire au bout d’un an : GitHub te prévient par mail. Génères-en un nouveau (mêmes réglages) et colle-le avec « Remplacer le jeton ». Déconnecter retire le jeton de cet appareil ; tes données y restent.</p>';
+  } else {
+    h += '<p class="pied" style="margin:0 0 var(--e3)">Coches, avancement des candidatures, textes, journal d’entraînement, événements et soldes de congés seront les mêmes partout. Ils sont rangés dans un dépôt GitHub privé, cap27-donnees, que toi seul peux lire. Rien n’est perdu au branchement : ce qui est déjà sur cet appareil est fusionné avec le reste.</p>' +
+      '<div class="h2" style="margin-top:0"><h2>Créer le jeton</h2><span>une seule fois</span></div>' +
+      '<ol class="grp etapes">' + SY_GUIDE.map(function(s){ return '<li class="lg"><span class="tx"><span class="et">' + esc(s) + '</span></span></li>'; }).join('') + '</ol>' +
+      '<a class="btn large" style="margin-top:var(--e3)" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Ouvrir la page des jetons sur GitHub</a>' +
+      '<div class="h2"><h2>Coller le jeton</h2><span>sur chaque appareil</span></div>' +
+      '<div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
+      '<label class="chp"><span>Jeton fine-grained</span><input id="sy-jeton" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>' +
+      '<label class="chp"><span>Nom de cet appareil</span><input id="sy-nom" type="text" maxlength="40" autocomplete="off" value="' + esc(m.appareil.nom) + '"></label>' +
+      '<div class="rangee" style="margin-bottom:var(--e2)"><button class="btn plein" data-a="sy-relier">Relier cet appareil</button>' +
+        (F.remplacer ? '<button class="btn" data-a="sy-annuler">Annuler</button>' : '') + '</div>' +
+      '<p class="pied" id="sy-msg">Le jeton reste dans le stockage de cet appareil. Il n’est jamais réaffiché, jamais exporté, et n’est envoyé qu’à GitHub.</p></div></div>';
+  }
+  $('f-corps').innerHTML = h;
 }
 function lienSur(u){ return typeof u === 'string' && /^https?:\/\//i.test(u); }
 function champ(l, v, cls){ return '<div class="lg"><span class="tx"><b>' + esc(l) + '</b></span><span class="dr ' + (cls || '') + '" style="max-width:60%">' + v + '</span></div>'; }
@@ -2063,10 +2719,11 @@ function rPlus(){
     ' sur cet appareil' + (T.length ? ', et ' + T.length + (T.length > 1 ? ' textes' : ' texte') + ' à copier' : '') +
     (nbSuivi() ? ', plus l’avancement des candidatures (' + nbSuivi() + (nbSuivi() > 1 ? ' éléments' : ' élément') + ')' : '') +
     (ENT.length ? ', et ' + ENT.length + (ENT.length > 1 ? ' séances' : ' séance') + ' d’entraînement' : '') +
-    (MES.length ? ', et ' + MES.length + (MES.length > 1 ? ' événements ajoutés' : ' événement ajouté') + ' dans l’app' : '') + '. Exporte avant de changer de téléphone.';
+    (MES.length ? ', et ' + MES.length + (MES.length > 1 ? ' événements ajoutés' : ' événement ajouté') + ' dans l’app' : '') + '. ' + (syRelie() ? 'Tout est synchronisé entre tes appareils.' : 'Relie tes appareils (Synchronisation, plus haut) ou exporte avant de changer de téléphone.');
   var installee = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   $('pl-aide').textContent = installee ? '' : 'Pour l’installer sur iPhone ou iPad : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».';
   $('pl-inst').hidden = !invite;
+  syPeindre();
 }
 
 /* ══ Feuille : un <dialog> natif (page inerte, Échap, retour du focus) ══ */
@@ -2088,19 +2745,27 @@ function peindre(fn){
 }
 function ouvrir(f){
   if (!F){ var a = document.activeElement; RETOUR = {sel: cleDe(a), root: racine(a)}; }
+  if (F && F.t === 'texte' && f !== F) sauverEditeur();   /* arrimée, la feuille change sans se fermer : rien ne se perd */
   F = f; rFeuille();
-  if (!FE.open) FE.showModal();
+  if (!FE.open){
+    if (LARGE.matches){ FE.show(); document.body.classList.add('detail'); } else FE.showModal();
+  }
   $('f-corps').scrollTop = 0;
 }
-function fermer(){ if (FE.open) FE.close(); }
-FE.addEventListener('close', function(){
+/* la fin d’une feuille : faite tout de suite par fermer(), et par l’événement « close » pour une fermeture native
+   (Échap, toucher dehors). L’événement arrive après coup : si une autre feuille s’est ouverte entre-temps, il ne la concerne pas. */
+function finFeuille(){
+  if (FE.open) return;
+  document.body.classList.remove('detail');
   var ed = F && F.t === 'texte';
   if (ed) sauverEditeur();
   F = null;
   if (ed && D) rendre();
   var n = retrouver(RETOUR); RETOUR = null;
   if (n && document.activeElement !== n) n.focus({preventScroll: true});
-});
+}
+function fermer(){ if (FE.open){ FE.close(); finFeuille(); } }
+FE.addEventListener('close', finFeuille);
 /* ── éditeur d’un texte : rien ne se perd, la fermeture enregistre ── */
 function ouvrirTexte(id, titre, dossier){
   var t = id ? texteDe(id) : null; if (id && !t) return;
@@ -2114,7 +2779,7 @@ function fTexte(){
       return '<option value="' + esc(x[0]) + '"' + (x[0] === F.dossier ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
   if (F.dossier && !dossierDe(F.dossier)) o += '<option value="' + esc(F.dossier) + '" selected>Candidature retirée</option>';
   $('f-titre').textContent = F.id ? 'Texte' : 'Nouveau texte';
-  $('f-sous').textContent = 'Enregistré sur cet appareil uniquement';
+  $('f-sous').textContent = syRelie() ? 'Synchronisé entre tes appareils' : 'Enregistré sur cet appareil uniquement';
   $('f-corps').innerHTML = '<label class="chp"><span>Titre</span><input id="tx-titre" type="text" maxlength="120" autocomplete="off" list="tx-idees" value="' + esc(F.titre) + '"></label>' +
     '<datalist id="tx-idees">' + IDEES.map(function(i){ return '<option value="' + esc(i) + '">'; }).join('') + '</datalist>' +
     '<label class="chp"><span>Pour</span><select id="tx-pour">' + o + '</select></label>' +
@@ -2205,6 +2870,7 @@ function rFeuille(){
   else if (F.t === 'mev'){ if (!F.pret){ F.pret = true; fMev(); } return; }
   else if (F.t === 'seance'){ if (!F.pret){ F.pret = true; fSeance(); } return; }
   else if (F.t === 'anj'){ fJourAn(F.k); return; }
+  else if (F.t === 'sync'){ if (!F.pret){ F.pret = true; fSync(); } return; }
   else if (F.t === 'export'){
     $('f-titre').textContent = 'Exporter';
     $('f-sous').textContent = 'Un fichier à garder pour toi';
@@ -2221,17 +2887,25 @@ function rFeuille(){
 }
 
 /* ══ Navigation ══ */
-function onglets(){
-  var o = [['v-jour', 'Aujourd’hui'], ['v-agenda', 'Agenda'], ['v-suivi', 'Suivi']];
-  if (AVEC_DOSSIERS) o.push(['v-dossiers', 'Dossiers']);
-  o.push(['v-plus', 'Réglages']);
-  return o;
-}
+var NAV = [
+  {v: 'v-jour', l: 'Aujourd’hui'},
+  {v: 'v-agenda', l: 'Agenda', sous: [['semaine', 'Semaine'], ['annee', 'Année']]},
+  {v: 'v-dossiers', l: 'Dossiers', sous: [['cand', 'Candidatures'], ['textes', 'Textes à copier'], ['banque', 'Entraînement']]},
+  {v: 'v-suivi', l: 'Suivi', sous: [['habitudes', 'Habitudes'], ['conges', 'Congés'], ['argent', 'Argent']]},
+  {v: 'v-plus', l: 'Réglages'}
+];
+function onglets(){ return NAV.filter(function(o){ return o.v !== 'v-dossiers' || AVEC_DOSSIERS; }).map(function(o){ return [o.v, o.l]; }); }
+function sousVue(v){ return v === 'v-agenda' ? MODE : v === 'v-dossiers' ? DOVUE : v === 'v-suivi' ? SUVUE : ''; }
+/* iPhone : cinq onglets en bas. iPad : le même rail, à gauche. PC : les sous-écrans sont dépliés dans la barre latérale. */
 function rNav(){
-  $('nav').innerHTML = '<div class="marque">Cap 27</div>' + onglets().map(function(o){
-    return '<button data-a="onglet" data-v="' + o[0] + '"' + (o[0] === VUE ? ' aria-current="page"' : '') + '>' +
-      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONES[o[0]] + '</svg><span>' + o[1] + '</span></button>'; }).join('') +
-    '<div class="bas">' + (D ? '<p>' + esc(synchro()) + '</p>' : '') + '</div>';
+  $('nav').innerHTML = '<div class="marque">Cap <b>27</b><small>Carnet de bord</small></div>' + NAV.filter(function(o){ return o.v !== 'v-dossiers' || AVEC_DOSSIERS; }).map(function(o){
+    var ici = o.v === VUE, sous = (o.sous || []).filter(function(s){ return s[0] !== 'banque' || banque(); });
+    return '<div class="lot' + (sous.length ? '' : ' seul') + '"><button class="o" data-a="onglet" data-v="' + o.v + '"' + (ici ? ' aria-current="page"' : '') + '>' +
+      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONES[o.v] + '</svg><span>' + o.l + '</span></button>' +
+      (sous.length ? '<div class="sous">' + sous.map(function(s){
+        return '<button data-a="nav" data-v="' + o.v + '" data-m="' + s[0] + '"' + (ici && sousVue(o.v) === s[0] ? ' aria-current="page"' : '') + '>' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') +
+    '<div class="bas">' + (D ? '<p>' + esc(synchro()) + '</p>' : '') + '<button data-sy data-a="sync" class="sy" hidden></button></div>';
+  syPeindre();
 }
 function afficher(){ qsa('main > section').forEach(function(s){ s.classList.toggle('on', s.id === VUE); }); }
 var RENDUS = {'v-jour': rJour, 'v-agenda': rAgenda, 'v-suivi': rSuivi, 'v-dossiers': rDossiers, 'v-plus': rPlus};
@@ -2266,7 +2940,7 @@ function dire(s){ var d = $('dit'); d.textContent = ''; setTimeout(function(){ d
 
 /* ══ Actions : un seul écouteur ══ */
 var ACTIONS = {
-  onglet: function(b){ if (b.dataset.v === 'v-jour' && VUE === 'v-jour' && D) JOUR = AUJ; montrer(b.dataset.v); },
+  onglet: function(b){ if (b.dataset.v === 'v-jour' && VUE === 'v-jour' && D) JOUR = AUJ; fermer(); montrer(b.dataset.v); },
   coche: function(b){
     var k = b.dataset.k, id = b.dataset.id, n = +b.dataset.n || 0;
     basculer(k, id, n); rendre();
@@ -2282,6 +2956,13 @@ var ACTIONS = {
     if (VUE === 'v-jour' || VUE === 'v-agenda') transition(rendre); else montrer('v-jour');
   },
   mode: function(b){ MODE = b.dataset.m; rendre(); },
+  suvue: function(b){ SUVUE = b.dataset.m; rendre(); },
+  nav: function(b){
+    var v = b.dataset.v, m = b.dataset.m;
+    if (v === 'v-agenda') MODE = m; else if (v === 'v-dossiers') DOVUE = m; else if (v === 'v-suivi') SUVUE = m;
+    fermer();
+    if (VUE === v) transition(function(){ rendre(); scrollTo(0, 0); }); else montrer(v);
+  },
   anf: function(b){ ANF[b.dataset.v] = ANF[b.dataset.v] === false; rendre(); },
   anm: function(b){ ANM = Math.max(0, Math.min(11, (ANM || 0) + (+b.dataset.d))); rendre(); },
   anj: function(b){ ouvrir({t: 'anj', k: b.dataset.k}); },
@@ -2293,12 +2974,12 @@ var ACTIONS = {
       $('cg-msg').style.color = 'var(--rouge)'; return;
     }
     SOLDE = {cp: cp, cti: cti, date: d, saisi_le: new Date().toISOString()};
-    try { localStorage.setItem('cap27-conges', JSON.stringify(SOLDE)); } catch (e) {}
+    try { localStorage.setItem('cap27-conges', JSON.stringify(SOLDE)); } catch (e) {} syncToucher();
     rendre(); dire('Solde enregistré');
   },
   'cg-suppr': function(){
     if (!confirm('Oublier le solde saisi et revenir aux relevés du portail ?')) return;
-    SOLDE = null; try { localStorage.removeItem('cap27-conges'); } catch (e) {} rendre();
+    SOLDE = null; try { localStorage.removeItem('cap27-conges'); } catch (e) {} syncToucher(); rendre();
   },
   'cs-pose': function(b){
     var id = b.dataset.id;
@@ -2419,6 +3100,7 @@ var ACTIONS = {
   aller: function(b){
     var v = b.dataset.v;
     if (v.indexOf('jour:') === 0) allerJour(v.slice(5)); else if (v === 'alertes') ouvrir({t: 'alertes'});
+    else if (v.indexOf('suivi:') === 0){ SUVUE = v.slice(6); montrer('v-suivi'); }
     else if (v.indexOf('dossier:') === 0){
       var c = dossierDe(v.slice(8));
       if (!AVEC_DOSSIERS || !c){ montrer('v-dossiers'); return; }
@@ -2426,7 +3108,7 @@ var ACTIONS = {
     } else montrer(v);
   },
   voyages: function(){ PLV = true; rendre(); },
-  clavier: function(){ UI.clavier = !UI.clavier; try { localStorage.setItem('cap27-ui', JSON.stringify(UI)); } catch (e) {} rendre(); },
+  clavier: function(){ UI.clavier = !UI.clavier; try { localStorage.setItem('cap27-ui', JSON.stringify(UI)); } catch (e) {} syncToucher(); rendre(); },
   recharger: function(){ $('j-sous').textContent = 'Chargement…'; telecharger().catch(panne); },
   fermer: fermer,
   exporter: function(){ if (T.length || nbSuivi() || ENT.length || MES.length) ouvrir({t: 'export'}); else exporterVers('suivi'); },
@@ -2446,7 +3128,7 @@ var ACTIONS = {
         if (me && me.length && confirm('Ajouter ' + (me.length > 1 ? 'les ' + me.length + ' événements' : 'l’événement') + ' du fichier ? Rien n’est effacé ici : si un événement existe déjà, la version la plus récente est gardée.')){ fusionnerMes(me); noterMes(); if (D) preparer(); }
         if (en && en.length && confirm('Ajouter ' + (en.length > 1 ? 'les ' + en.length + ' séances' : 'la séance') + ' d’entraînement du fichier ? Rien n’est effacé ici : si une séance existe déjà, la version la plus récente est gardée.')){ fusionnerEnt(en); noterEnt(); }
         if (av && Object.keys(av).length && confirm('Ajouter l’avancement des candidatures du fichier ? Rien n’est effacé ici : les étapes et les notes du fichier s’ajoutent aux tiennes.')){ fusionnerSuivi(av); noterSuivi(); }
-        if (x.coches && confirm('Remplacer les coches de cet appareil par celles du fichier ?')){ E = normaliser(x); noter(); }
+        if (x.coches && confirm('Remplacer les coches de cet appareil par celles du fichier ?' + (syRelie() ? ' La synchronisation les remplacera aussi sur tes autres appareils.' : ''))){ E = normaliser(x); noter(); }
         if (tx && tx.length && confirm('Ajouter ' + (tx.length > 1 ? 'les ' + tx.length + ' textes' : 'le texte') + ' du fichier à cet appareil ? Si un texte existe déjà ici, la version la plus récente est gardée.')){
           tx.forEach(function(n){
             var a = texteDe(n.id);
@@ -2461,10 +3143,46 @@ var ACTIONS = {
     i.click();
   },
   effacer: function(){
-    if (!confirm('Effacer tes coches sur cet appareil ? C’est définitif. Tes textes à copier et l’avancement des candidatures sont conservés.')) return;
+    if (!confirm(syRelie() ? 'Effacer tes coches (plancher, pièces, virements, réservations) ? C’est définitif, et la synchronisation les effacera aussi sur tes autres appareils. Tes textes à copier et l’avancement des candidatures sont conservés.'
+      : 'Effacer tes coches sur cet appareil ? C’est définitif. Tes textes à copier et l’avancement des candidatures sont conservés.')) return;
     E = normaliser({}); noter(); rendre();
   },
-  installer: function(){ if (invite){ invite.prompt(); invite = null; $('pl-inst').hidden = true; } }
+  installer: function(){ if (invite){ invite.prompt(); invite = null; $('pl-inst').hidden = true; } },
+  sync: function(){ F = null; ouvrir({t: 'sync'}); },
+  'sy-maintenant': function(){ synchroniser(); },
+  'sy-remplacer': function(){ F = {t: 'sync', remplacer: true}; rFeuille(); $('f-corps').scrollTop = 0; },
+  'sy-annuler': function(){ F = {t: 'sync'}; rFeuille(); },
+  'sy-nom': function(){
+    var m = syMeta(), n = prompt('Nom de cet appareil (il apparaît dans « dernier appareil »)', m.appareil.nom);
+    if (n == null || !n.trim()) return;
+    m.appareil.nom = n.trim().slice(0, 40); syNoterMeta(); syPeindre();
+  },
+  'sy-relier': function(){
+    var j = ($('sy-jeton').value || '').trim(), nom = ($('sy-nom').value || '').trim().slice(0, 40), msg = $('sy-msg');
+    var faux = function(t){ msg.textContent = t; msg.style.color = 'var(--rouge)'; $('sy-jeton').focus(); };
+    if (/^gh[pousr]_/.test(j)) return faux('C’est un jeton classique : il ouvrirait tous tes dépôts. Crée un jeton « fine-grained » limité à cap27-donnees (il commence par github_pat_).');
+    if (!syJetonValide(j)) return faux('Colle le jeton entier : il commence par github_pat_ et ne contient ni espace ni retour à la ligne.');
+    var ancien = syJeton();
+    if (!syPoser('cap27-jeton', j)) return faux('Impossible d’enregistrer le jeton : le stockage de cet appareil est plein ou désactivé (navigation privée ?).');
+    $('sy-jeton').value = '';
+    if (nom){ syMeta().appareil.nom = nom; syNoterMeta(); }
+    msg.style.color = ''; msg.textContent = 'Vérification du jeton auprès de GitHub…';
+    synchroniser().then(function(ok){
+      if (!F || F.t !== 'sync') return;
+      /* un jeton refusé n’est pas gardé : on revient au formulaire avec la cause */
+      if (!ok && (SY.code === 'jeton' || SY.code === 'droits' || SY.code === 'depot')){
+        var cause = SY.cause; syPoser('cap27-jeton', ancien || null); syEtat(ancien ? 'attente' : 'off');
+        if ($('sy-msg')){ $('sy-msg').textContent = 'Refusé : ' + cause + '. Vérifie les étapes 3 et 4, puis recolle le jeton.'; $('sy-msg').style.color = 'var(--rouge)'; }
+        return;
+      }
+      F = {t: 'sync'}; rendre(); dire(ok ? 'Appareil relié et synchronisé' : 'Appareil relié, synchronisation en attente');
+    });
+  },
+  'sy-deconnecter': function(){
+    if (!confirm('Déconnecter cet appareil ? Le jeton en est retiré ; tes données restent ici et dans ton dépôt privé, mais ne se synchronisent plus depuis cet appareil.')) return;
+    clearTimeout(SY.minuterie); clearTimeout(SY.relance);
+    syPoser('cap27-jeton', null); syEtat('off'); F = {t: 'sync'}; rendre(); dire('Appareil déconnecté');
+  }
 };
 document.addEventListener('change', function(ev){
   var t = ev.target; if (t && t.id === 'bq-ecole'){ BQ.e = t.value; rendre(); }
@@ -2480,11 +3198,15 @@ document.addEventListener('click', function(ev){
   var b = ev.target.closest ? ev.target.closest('[data-a]') : null;
   if (!b) return;
   var a = b.dataset.a;
+  /* détail arrimé : on peut agir ailleurs pendant qu’un texte est ouvert — il est enregistré d’abord */
+  if (F && F.t === 'texte' && F.sale && !FE.contains(b)){ sauverEditeur(); rendre(); }
   if (ACTIONS[a] && (D || a === 'onglet' || a === 'fermer' || a === 'recharger')) ACTIONS[a](b);
 });
 /* raccourcis : ← → jour ou semaine, T aujourd’hui, 1 à 5 écran. Désactivables dans Réglages. */
 document.addEventListener('keydown', function(ev){
-  if (!D || !UI.clavier || ev.ctrlKey || ev.metaKey || ev.altKey || FE.open) return;
+  /* le panneau arrimé n’est pas modal : Échap le referme quand même */
+  if (ev.key === 'Escape' && FE.open && !FE.matches(':modal')){ fermer(); ev.preventDefault(); return; }
+  if (!D || !UI.clavier || ev.ctrlKey || ev.metaKey || ev.altKey || (FE.open && FE.matches(':modal'))) return;
   var t = ev.target, k = ev.key;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (k === 'ArrowLeft' || k === 'ArrowRight'){
@@ -2516,7 +3238,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) (function(){
   tete.addEventListener('touchstart', function(e){ y0 = e.touches[0].clientY; }, {passive: true});
   tete.addEventListener('touchend', function(e){ if (y0 != null && e.changedTouches[0].clientY - y0 > 60) fermer(); y0 = null; }, {passive: true});
 })();
-if (LARGE.addEventListener) LARGE.addEventListener('change', function(){ if (D && (VUE === 'v-plus' || (VUE === 'v-agenda' && MODE === 'annee'))) rendre(); });
+if (LARGE.addEventListener) LARGE.addEventListener('change', function(){ fermer(); if (D && (VUE === 'v-plus' || (VUE === 'v-agenda' && MODE === 'annee'))) rendre(); });
 
 /* ══ Chargement ══ */
 function telecharger(){
@@ -2540,13 +3262,21 @@ function tic(){
   else if (VUE === 'v-jour' && JOUR === AUJ && !FE.open) peindre(rJour);
 }
 charger(); chargerTextes(); chargerSuivi(); chargerSolde(); chargerSpeciaux(); chargerEnt(); chargerMes(); rNav();
+/* la synchro : le journal se construit dès le premier lancement (migration), le réseau seulement si l'appareil est relié */
+syRelever(); syPeindre();
+if (syRelie()) synchroniser();
 telecharger().catch(panne);
 setInterval(tic, 30000);
 document.addEventListener('visibilitychange', function(){
   if (document.hidden) return;
   tic();
   if (Date.now() - LU > 10 * 60000) telecharger().catch(function(){});
+  if (syRelie()) synchroniser();
 });
+addEventListener('online', function(){ if (syRelie()) synchroniser(); });
+addEventListener('offline', function(){ if (syRelie() && SY.etat !== 'erreur') syEtat('attente', 'reseau'); });
+/* app laissée ouverte : on va chercher ce que les autres appareils ont écrit */
+setInterval(function(){ if (!document.hidden && syRelie()) synchroniser(); }, 120000);
 addEventListener('storage', function(e){
   if (e.key === 'cap27'){ charger(); rendre(); }
   else if (e.key === 'cap27-textes'){ chargerTextes(); rendre(); }
@@ -2555,6 +3285,8 @@ addEventListener('storage', function(e){
   else if (e.key === 'cap27-conges-speciaux'){ chargerSpeciaux(); rendre(); }
   else if (e.key === 'cap27-entrainement'){ chargerEnt(); rendre(); }
   else if (e.key === 'cap27-mes-evenements'){ chargerMes(); if (D) preparer(); rendre(); }
+  else if (e.key === 'cap27-ui'){ charger(); rendre(); }
+  else if (e.key === 'cap27-jeton' || e.key === 'cap27-sync'){ SY.meta = null; if (!syRelie()) syEtat('off'); else syPeindre(); }
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
