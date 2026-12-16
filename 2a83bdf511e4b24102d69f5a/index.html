@@ -607,10 +607,10 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
    (dossier : '' pour un texte générique, sinon la clé de la candidature). Ils restent sur l’appareil :
    rien de ce que tu écris n’est envoyé sur le réseau, et le site publié n’en contient aucun.
    L’avancement des candidatures vit sous « cap27-suivi » = { v:1, dossiers:{ clé:{ faits:{étape:ISO}, perso:[{id, titre, fait}],
-   notes:[{id, quand, texte}] } } } (clé : celle de cleDossier). Le solde lu sur le bulletin vit sous « cap27-conges » =
-   { cp, cti, date, saisi_le }. Ni l’un ni l’autre ne quitte l’appareil, sauf par un export que tu fais toi-même. */
+   notes:[{id, quand, texte}] } } } (clé : celle de cleDossier). Le solde lu sur le portail ou le bulletin vit sous « cap27-conges » =
+   { cp, cti, date, saisi_le } ; les congés spéciaux posés sous « cap27-conges-speciaux » = { v:1, poses:{ id:{date, le} } }. Rien de tout cela ne quitte l’appareil, sauf par un export que tu fais toi-même. */
 var D = null, E = {}, UI = {clavier: true}, EVJ = {}, SEM = 0, MODE = 'semaine', PASSE = false, VUE = 'v-jour', F = null, RETOUR = null;
-var SV = {}, SOLDE = null, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null;
+var SV = {}, SOLDE = null, CSP = {}, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null;
 var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false, T = [], DOVUE = 'cand', POV = false;
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var COURTS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
@@ -1212,80 +1212,116 @@ function fJourAn(k){
   if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e4)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
   $('f-corps').innerHTML = h;
 }
-/* ── congés : relevé (ou solde saisi), bascule du 1er janvier, projection jusqu’au 31/08 ── */
+/* ── congés : les soldes du portail RH tels quels (aucune projection), le solde saisi (prioritaire),
+   et des besoins factuels : août, CTI face aux épreuves un jour d’entreprise, congés spéciaux à poser ── */
 function fj(x){ return (Math.round(x * 1000) / 1000).toFixed(3).replace('.', ',').replace('-', '−'); }
 function chargerSolde(){
   var x; try { x = JSON.parse(localStorage.getItem('cap27-conges') || 'null'); } catch (e) { x = null; }
   SOLDE = x && typeof x === 'object' && isFinite(x.cp) && isFinite(x.cti) && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x : null;
 }
-function baseConges(){
-  var r = D.conges.releve;
-  return SOLDE ? {cp: +SOLDE.cp, cti: +SOLDE.cti, date: SOLDE.date, saisie: true} : {cp: r.cp, cti: r.cti, date: r.date, saisie: false};
-}
-/* même arithmétique que moteur/annuel.compteurs : le solde de départ est pris en fin de son mois */
-function projeter(b){
-  var mb = b.date.slice(0, 7), h = {ouvres: {cp: b.cp, cti: b.cti}, ouvrables: {cp: b.cp, cti: b.cti}}, rows = [];
-  (D.conges.mois || []).forEach(function(m){
-    if (m.mois <= mb) return;
-    var r = {mois: m.mois, bascule: null, conf: !!m.a_confirmer, travaille: m.mois_travaille !== false};
-    ['ouvres', 'ouvrables'].forEach(function(k){
-      var x = h[k], hy = m.hypotheses && m.hypotheses[k];
-      if (m.bascule){ if (k === 'ouvres') r.bascule = x.cp; x.cti += x.cp; x.cp = 0; }
-      var pcp = hy ? hy.pris_cp : m.pris_cp, pcti = hy && hy.pris_cti != null ? hy.pris_cti : m.pris_cti;
-      x.cp += m.acquis_cp - pcp; x.cti += m.acquis_cti - pcti;
-      r[k] = {cp: x.cp, cti: x.cti, pris: pcp};
-    });
-    r.diverge = r.conf || Math.abs(h.ouvres.cp - h.ouvrables.cp) > 1e-9;
-    rows.push(r);
+/* congés spéciaux posés : « cap27-conges-speciaux » = { v:1, poses:{ id:{date:'AAAA-MM-JJ' ou '', le:ISO} } } */
+function chargerSpeciaux(){
+  var x; try { x = JSON.parse(localStorage.getItem('cap27-conges-speciaux') || 'null'); } catch (e) { x = null; }
+  CSP = {};
+  var p = x && typeof x === 'object' && x.poses && typeof x.poses === 'object' ? x.poses : {};
+  Object.keys(p).forEach(function(k){
+    var v = p[k];
+    if (idSur(k) && v && typeof v === 'object' && isoSur(v.le)) CSP[k] = {date: typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : '', le: isoSur(v.le)};
   });
-  return rows;
 }
-function nomMois(m){ var d = dt(m + '-01'); return maj(MOIS[d.getMonth()]) + ' ' + d.getFullYear(); }
-function nb(x){ return '<span' + (x < -1e-9 ? ' class="neg"' : '') + '>' + fj(x) + '</span>'; }
+function noterSpeciaux(){
+  try { localStorage.setItem('cap27-conges-speciaux', JSON.stringify({v: 1, poses: CSP})); return true; }
+  catch (e) { alert('Impossible d’enregistrer : le stockage de cet appareil est plein ou désactivé.'); return false; }
+}
+/* même calcul que moteur/annuel.cti_face_aux_epreuves : 1 épreuve = 1 jour (une fenêtre compte pour un jour),
+   comparée au CTI du relevé le plus proche avant sa date, besoin cumulé depuis le premier relevé.
+   Un solde saisi est prioritaire : pour les épreuves qui le suivent, c’est lui la référence (cumul depuis sa date). */
+function ctiEpreuves(){
+  var C = D.conges, l = (C.cti_epreuves && C.cti_epreuves.liste) || [];
+  var rs = (C.releves || []).slice().sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var premier = rs.length ? rs[0].date : null, cumP = 0, cumS = 0;
+  var out = l.map(function(e){
+    var ref = null;
+    rs.forEach(function(r){ if (r.date <= e.date) ref = {date: r.date, cti: r.cti_jours, saisie: false}; });
+    if (premier && e.date >= premier) cumP++;
+    var x = {e: e, ref: ref, cumul: null, couvert: null};
+    if (SOLDE && SOLDE.date < e.date){ cumS++; x.ref = {date: SOLDE.date, cti: +SOLDE.cti, saisie: true}; x.cumul = cumS; }
+    else if (ref) x.cumul = cumP;
+    if (x.ref) x.couvert = x.cumul <= x.ref.cti + 1e-9;
+    return x;
+  });
+  var avec = out.filter(function(x){ return x.ref; }), der = avec[avec.length - 1];
+  return {liste: out, couverts: out.filter(function(x){ return x.couvert; }).length,
+    manque: der ? Math.max(0, der.cumul - der.ref.cti) : 0};
+}
 function ligneEpreuve(x){
   return '<button class="lg" data-a="anj" data-k="' + x.date + '"><span class="quand court num">' + esc(dateCourte(x.date)) + '</span><span class="tx"><b>' + esc(x.libelle) + '</b>' +
     (x.fenetre_jusqua ? '<span>Fenêtre jusqu’au ' + esc(dateCourte(x.fenetre_jusqua)) + ' : le jour exact arrive avec la convocation</span>' : '') + '</span>' + CHEV + '</button>';
 }
+function ligneCti(x){
+  var e = x.e, dr = x.ref ? '<span class="dr num"><b' + (x.couvert ? ' style="color:var(--vert)">Couverte' : ' class="neg">Non couverte') + '</b>' +
+    (x.cumul === 1 ? '1er' : x.cumul + 'e') + ' j sur ' + fj(x.ref.cti) + '</span>' : '<span class="dr">Pas de relevé avant</span>';
+  return '<button class="lg" data-a="anj" data-k="' + e.date + '"><span class="quand court num">' + esc(dateCourte(e.date)) + '</span><span class="tx"><b>' + esc(e.libelle) + '</b>' +
+    (e.fenetre_jusqua ? '<span>Fenêtre jusqu’au ' + esc(dateCourte(e.fenetre_jusqua)) + ' : compte pour un jour</span>' : '') + '</span>' + dr + '</button>';
+}
+function soldeReleve(r){
+  var m = [];
+  if (r.ca_acquis_jours != null) m.push('CA acquis ' + String(r.ca_acquis_jours).replace('.', ',') + ' j');
+  m.push(r.cp_en_cours_jours != null ? 'CP en cours ' + fj(r.cp_en_cours_jours) + ' j' : 'CP en cours : non affiché');
+  if (r.cte_heures) m.push('CTE ' + r.cte_heures + ' h');
+  return m.join(' · ');
+}
 function rConges(){
   var C = D.conges, a = D.annuel;
-  if (!C || !C.releve || !C.regles){ $('an-conges').innerHTML = '<div class="grp"><div class="vide">Les compteurs ne sont pas dans ces données.</div></div>'; $('cg-sous').textContent = ''; return; }
-  var b = baseConges(), rows = projeter(b), der = rows[rows.length - 1], h = '';
-  $('cg-sous').textContent = b.saisie ? 'solde saisi, prioritaire' : (C.releve.a_verifier ? 'relevé à vérifier' : 'relevé');
-  h += '<div class="grp"><div class="stats num">' +
-    '<div><b>' + fj(b.cp) + '</b><span>j de CP au ' + esc(dateCourte(b.date)) + '</span></div>' +
-    '<div><b>' + fj(b.cti) + '</b><span>j de CTI au ' + esc(dateCourte(b.date)) + '</span></div>' +
-    '<div><b>' + (der ? fj(der.ouvres.cti) : '–') + '</b><span>j de CTI au 31 août</span></div></div>' +
-    '<div class="lg"><span class="tx"><b>' + (b.saisie ? 'Solde lu sur ton bulletin du ' + esc(dateCourte(b.date)) + ', saisi le ' + esc(dateCourte(String(SOLDE.saisi_le || '').slice(0, 10) || b.date))
-      : 'Relevé au ' + esc(dateCourte(C.releve.date)) + (C.releve.a_verifier ? ', à vérifier sur le bulletin de décembre 2026' : '')) + '</b>' +
-    '<span>' + esc(C.regles.bascule_1er_janvier || '') + ' Ensuite +' + fj(C.regles.cp_acquis_par_mois) + ' j de CP par mois et +' +
-      fj(C.regles.cti_acquis_par_mois_travaille) + ' j de CTI par mois travaillé.</span></span></div></div>';
-  h += '<div class="h2"><h2>Projection</h2><span>solde en fin de mois</span></div><div class="grp">' + (rows.map(function(r){
-    var s = [];
-    if (r.bascule != null) s.push('1er janvier : ' + fj(r.bascule) + ' j de CP basculent dans le CTI');
-    if (r.ouvres.pris || r.ouvrables.pris) s.push(r.conf ? 'congés posés : ' + fj(r.ouvres.pris) + ' j ouvrés ou ' + fj(r.ouvrables.pris) + ' j ouvrables (unité à confirmer)'
-      : 'congés posés : ' + fj(r.ouvres.pris) + ' j');
-    if (!r.travaille) s.push('mois non travaillé : pas de CTI acquis');
-    return '<div class="lg"><span class="tx"><b>' + nomMois(r.mois) + '</b>' + (s.length ? '<span>' + esc(maj(s.join(' · '))) + '</span>' : '') + '</span>' +
-      '<span class="dr num"><b>CP ' + (r.diverge ? nb(r.ouvres.cp) + ' ou ' + nb(r.ouvrables.cp) : nb(r.ouvres.cp)) + '</b>CTI ' + nb(r.ouvres.cti) + '</span></div>';
-  }).join('') || '<div class="vide">Plus aucun mois à projeter après ce solde.</div>') + '</div>';
-  if (der && der.diverge) h += '<p class="pied">Deux soldes de CP en août : en jours ouvrés, puis en jours ouvrables. L’unité de décompte n’est pas encore connue (bulletin ou accord d’entreprise) : rien n’est tranché à ta place. ' +
-    esc(C.regles.fin_de_contrat_note || '') + '</p>';
+  if (!C || !Array.isArray(C.releves) || !C.regles){ $('an-conges').innerHTML = '<div class="grp"><div class="vide">Les compteurs ne sont pas dans ces données : régénère-les.</div></div>'; $('cg-sous').textContent = ''; return; }
+  var h = '', ct = ctiEpreuves(), n = ct.liste.length;
+  $('cg-sous').textContent = SOLDE ? 'solde saisi, prioritaire' : 'soldes du portail RH';
+  if (SOLDE) h += '<div class="grp"><div class="stats num" style="grid-template-columns:repeat(2,1fr)">' +
+    '<div><b>' + fj(SOLDE.cp) + '</b><span>j de CP au ' + esc(dateCourte(SOLDE.date)) + '</span></div>' +
+    '<div><b>' + fj(SOLDE.cti) + '</b><span>j de CTI au ' + esc(dateCourte(SOLDE.date)) + '</span></div></div>' +
+    '<div class="lg"><span class="tx"><b>Solde saisi, prioritaire</b><span>Lu le ' + esc(dateCourte(String(SOLDE.saisi_le || '').slice(0, 10) || SOLDE.date)) +
+      ' ; il sert de référence aux épreuves qui suivent le ' + esc(dateCourte(SOLDE.date)) + '.</span></span></div></div>';
+  h += '<div class="h2"><h2>Soldes du portail</h2><span>tels quels</span></div><div class="grp">' + C.releves.map(function(r){
+    return '<div class="lg"><span class="quand court num">' + esc(dateCourte(r.date)) + '</span><span class="tx"><b class="num">CTI ' + esc(r.cti_heures) + ' h = ' + fj(r.cti_jours) + ' j</b>' +
+      '<span>' + esc(soldeReleve(r)) + '</span>' + (r.remarque ? '<span style="color:var(--orange)">' + esc(r.remarque) + '</span>' : '') + '</span></div>';
+  }).join('') + '</div><p class="pied">' + esc(C.source || '') + ' : aucune projection n’est ajoutée. 1 jour = ' + String(C.regles.heures_par_jour || 7.33).replace('.', ',') + ' h.</p>';
+  if (C.aout){
+    var ao = C.aout;
+    h += '<div class="h2"><h2>Août</h2><span>fin de contrat</span></div><div class="grp"><div class="lg"><span class="tx"><b>' +
+      (ao.jours != null ? ao.jours + ' jours ouvrés posés (' + esc(dateCourte(ao.du)) + ' → ' + esc(dateCourte(ao.au)) + ')' : 'Congés du ' + esc(dateCourte(ao.du)) + ' au ' + esc(dateCourte(ao.au))) + '</b>' +
+      '<span>' + esc(maj(ao.jours != null ? ao.couverture : ao.texte)) + '.</span>' + (ao.remarque ? '<span>' + esc(ao.remarque) + '</span>' : '') + '</span></div></div>';
+  }
+  h += '<div class="h2"><h2>CTI et épreuves en entreprise</h2><span class="num">' + (n ? ct.couverts + ' sur ' + n + ' couvertes' : 'aucune') + '</span></div><div class="grp">';
+  if (n) h += '<div class="lg"><span class="tx"><b' + (ct.couverts < n ? ' class="neg"' : '') + '>' + (ct.couverts < n ? 'Le CTI ne couvre pas tout : il manque ' + fj(ct.manque) + ' j'
+      : 'Le CTI couvre toutes les épreuves') + '</b><span>1 épreuve = 1 jour de CTI (une fenêtre compte pour un jour), comparée au solde ' + (SOLDE ? 'saisi ou ' : '') +
+      'relevé le plus proche avant sa date.</span></span></div>';
+  h += (ct.liste.map(ligneCti).join('') || '<div class="vide">Aucune épreuve un jour d’entreprise.</div>') + '</div>';
   if (C.regles.regle_d_or) h += '<p class="pied">' + esc(C.regles.regle_d_or) + '</p>';
-  var cti = (a && a.a_couvrir_cti) || [], iut = (a && a.absences_iut) || [];
-  h += '<div class="h2"><h2>À couvrir en CTI ou en congé</h2><span>' + cti.length + ' en entreprise</span></div><div class="grp">' +
-    (cti.map(ligneEpreuve).join('') || '<div class="vide">Aucune épreuve un jour d’entreprise.</div>') + '</div>';
+  var iut = (a && a.absences_iut) || [];
   h += '<div class="h2"><h2>Absences à justifier à l’IUT</h2><span>' + iut.length + ' en période académique</span></div><div class="grp">' +
     (iut.map(ligneEpreuve).join('') || '<div class="vide">Aucune épreuve un jour d’IUT.</div>') + '</div>';
-  h += '<div class="h2"><h2>Solde lu sur le bulletin</h2></div><div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
+  var sp = C.speciaux || [];
+  h += '<div class="h2"><h2>Congés spéciaux</h2><span class="num">' + sp.filter(function(x){ return CSP[x.id]; }).length + ' sur ' + sp.length + ' posés</span></div><div class="grp">' +
+    (sp.map(function(x){
+      var p = CSP[x.id], tard = p && p.date && p.date > x.a_poser_avant;
+      return '<button class="lg' + (p ? ' fait' : '') + '" data-a="cs-pose" data-id="' + esc(x.id) + '" aria-pressed="' + !!p + '">' + ROND + '<span class="tx"><b>' + esc(p ? maj(x.libelle.replace(/^À poser : /, '')) : x.libelle) + '</b>' +
+        '<span>' + (p ? 'Posé' + (p.date ? ' pour le ' + esc(dateCourte(p.date)) + ' ' + p.date.slice(0, 4) : '') + ' (noté le ' + esc(quandFr(p.le)) + ')' : 'À poser avant le ' + esc(dateCourte(x.a_poser_avant)) + ' ' + x.a_poser_avant.slice(0, 4)) + '</span>' +
+        (tard ? '<span class="neg">Après l’échéance du ' + esc(dateCourte(x.a_poser_avant)) + '</span>' : '') +
+        (x.remarque ? '<span>' + esc(x.remarque) + '</span>' : '') + '</span></button>' +
+        (p ? '' : '<div style="padding:0 var(--e4) var(--e3)"><label class="chp"><span>Jour posé (facultatif), puis touche la ligne</span><input id="cs-date-' + esc(x.id) +
+          '" type="date" min="2026-12-01" max="' + esc(x.a_poser_avant) + '"></label></div>');
+    }).join('') || '<div class="vide">Aucun congé spécial.</div>') + '</div><p class="pied">Compteurs distincts des CP et du CTI. Coché sur cet appareil uniquement.</p>';
+  h += '<div class="h2"><h2>Solde lu sur le portail ou le bulletin</h2></div><div class="grp"><div style="padding:var(--e4) var(--e4) var(--e2)">' +
     '<div class="rangee"><label class="chp" style="flex:1"><span>CP (jours)</span><input id="cg-cp" type="text" inputmode="decimal" autocomplete="off" value="' +
-      (SOLDE ? fj(SOLDE.cp) : '') + '" placeholder="' + fj(C.releve.cp) + '"></label>' +
+      (SOLDE ? fj(SOLDE.cp) : '') + '" placeholder="0,000"></label>' +
     '<label class="chp" style="flex:1"><span>CTI (jours)</span><input id="cg-cti" type="text" inputmode="decimal" autocomplete="off" value="' +
-      (SOLDE ? fj(SOLDE.cti) : '') + '" placeholder="' + fj(C.releve.cti) + '"></label></div>' +
-    '<label class="chp"><span>Date du bulletin (fin du mois qu’il couvre)</span><input id="cg-date" type="date" min="2026-12-01" max="' +
-      esc(C.regles.fin_de_contrat || '2027-08-31') + '" value="' + esc(SOLDE ? SOLDE.date : C.releve.date) + '"></label>' +
+      (SOLDE ? fj(SOLDE.cti) : '') + '" placeholder="' + fj((C.releves[0] || {}).cti_jours || 0) + '"></label></div>' +
+    '<label class="chp"><span>Date du solde</span><input id="cg-date" type="date" min="2026-12-01" max="' +
+      esc(C.regles.fin_de_contrat || '2027-08-31') + '" value="' + esc(SOLDE ? SOLDE.date : AUJ) + '"></label>' +
     '<div class="rangee" style="margin-bottom:var(--e2)"><button class="btn plein" data-a="cg-ok">Enregistrer</button>' +
-      (SOLDE ? '<button class="btn" data-a="cg-suppr">Revenir au relevé</button>' : '') + '</div>' +
-    '<p class="pied" id="cg-msg">Gardé sur cet appareil uniquement. Le solde saisi remplace le relevé : la projection repart de lui, mois par mois.</p></div></div>';
+      (SOLDE ? '<button class="btn" data-a="cg-suppr">Revenir aux relevés</button>' : '') + '</div>' +
+    '<p class="pied" id="cg-msg">Gardé sur cet appareil uniquement. Le solde saisi est prioritaire : il devient la référence du CTI pour les épreuves qui suivent sa date.</p></div></div>';
+  if (C.regles.fin_de_contrat_note) h += '<p class="pied">' + esc(C.regles.fin_de_contrat_note) + '</p>';
   $('an-conges').innerHTML = h;
 }
 /* ══ Avancement des candidatures : local à l’appareil, jamais publié ══ */
@@ -1863,7 +1899,7 @@ var ACTIONS = {
     var lu = function(id){ return parseFloat(String($(id).value).replace(',', '.').replace('−', '-')); };
     var cp = lu('cg-cp'), cti = lu('cg-cti'), d = $('cg-date').value, fin = D.conges.regles.fin_de_contrat || '2027-08-31';
     if (!isFinite(cp) || !isFinite(cti) || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < '2026-12-01' || d > fin){
-      $('cg-msg').textContent = 'Indique les deux soldes (par exemple 4,000) et une date entre le 1er décembre 2026 et la fin du contrat.';
+      $('cg-msg').textContent = 'Indique les deux soldes (par exemple 6,203) et une date entre le 1er décembre 2026 et la fin du contrat.';
       $('cg-msg').style.color = 'var(--rouge)'; return;
     }
     SOLDE = {cp: cp, cti: cti, date: d, saisi_le: new Date().toISOString()};
@@ -1871,8 +1907,14 @@ var ACTIONS = {
     rendre(); dire('Solde enregistré');
   },
   'cg-suppr': function(){
-    if (!confirm('Oublier le solde saisi et revenir au relevé ?')) return;
+    if (!confirm('Oublier le solde saisi et revenir aux relevés du portail ?')) return;
     SOLDE = null; try { localStorage.removeItem('cap27-conges'); } catch (e) {} rendre();
+  },
+  'cs-pose': function(b){
+    var id = b.dataset.id;
+    if (CSP[id]){ if (!confirm('Marquer ce congé comme non posé ?')) return; delete CSP[id]; }
+    else { var d = $('cs-date-' + id), v = d ? d.value : ''; CSP[id] = {date: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '', le: new Date().toISOString()}; }
+    if (noterSpeciaux()){ rendre(); dire(CSP[id] ? 'Congé noté posé' : 'Congé à poser'); }
   },
   'sv-etape': function(b){
     var k = b.dataset.c2, s = suiviDe(k, true), id = b.dataset.id, maint = new Date().toISOString();
@@ -2044,7 +2086,7 @@ function tic(){
   if (a !== AUJ){ if (JOUR === AUJ) JOUR = a; AUJ = a; PASSE = false; SEM = semaineCourante(); rendre(); }
   else if (VUE === 'v-jour' && JOUR === AUJ && !FE.open) peindre(rJour);
 }
-charger(); chargerTextes(); chargerSuivi(); chargerSolde(); rNav();
+charger(); chargerTextes(); chargerSuivi(); chargerSolde(); chargerSpeciaux(); rNav();
 telecharger().catch(panne);
 setInterval(tic, 30000);
 document.addEventListener('visibilitychange', function(){
@@ -2057,6 +2099,7 @@ addEventListener('storage', function(e){
   else if (e.key === 'cap27-textes'){ chargerTextes(); rendre(); }
   else if (e.key === 'cap27-suivi'){ chargerSuivi(); rendre(); }
   else if (e.key === 'cap27-conges'){ chargerSolde(); rendre(); }
+  else if (e.key === 'cap27-conges-speciaux'){ chargerSpeciaux(); rendre(); }
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function(){
   navigator.serviceWorker.register('sw.js').catch(function(){});
