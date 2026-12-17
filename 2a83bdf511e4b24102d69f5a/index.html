@@ -1768,6 +1768,7 @@ function compte(c){
   if (c.etat === 'fermee') return {b: '', s: 'Fermée', cls: ''};
   if (c.etat === 'pas_encore_ouverte' && ou && ou.k >= AUJ) return {b: jMoins(ecart(ou.k)), s: 'ouvre le ' + dateCourte(ou.k), cls: ''};
   if (cl){ n = ecart(cl.k); return {b: jMoins(n), s: 'clôture le ' + dateCourte(cl.k), cls: (c.etat === 'critique' || (n >= 0 && n <= 3)) ? 'alerte' : (c.etat === 'urgente' ? 'vite' : '')}; }
+  if (c.etat === 'ouverte') return {b: '', s: 'ouverte · clôture non publiée', cls: ''};
   return {b: '', s: 'Dates à confirmer', cls: ''};
 }
 /* ── portes ouvertes, réunions d’information et webinaires : « portes_ouvertes » de chaque candidature ──
