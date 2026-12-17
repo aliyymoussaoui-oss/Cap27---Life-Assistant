@@ -360,7 +360,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 5px;border:1px solid var(--t
 ::placeholder{color:var(--t2);opacity:.85}
 .idees{display:flex;flex-wrap:wrap;gap:var(--e2)}
 .bq-f{display:flex;flex-wrap:wrap;gap:var(--e2);margin-bottom:var(--e3)}
-.bq-f .an-f[aria-pressed=false]{text-decoration:none}
+.bq-f .an-f[aria-pressed=false],.an-f[data-a=ant][aria-pressed=false]{text-decoration:none}
 .pied + .bq-f{margin-top:var(--e4)}
 .chemin{font-size:var(--f2);line-height:1.45;color:var(--t2);margin-top:var(--e3);overflow-wrap:anywhere}
 .chemin b{font-weight:600;color:var(--encre)}
@@ -1092,16 +1092,23 @@ function ligneCoche(s, k){
     '" aria-pressed="' + f + '">' + ROND + '<span class="tx"><b>' + esc(s.lab) + '</b><span>' + esc(s.sous) + '</span></span>' +
     '<span class="dr num">' + (n ? n + ' j' : '') + '</span></button>';
 }
+/* « OUVERTURE — candidature CESI » : seul, le premier mot ne dit rien ; la ligne courte porte aussi l’objet */
+function titreCourt(raw){
+  var t = titre(raw, false), gen = /^(ouverture|clôture|j-\d+|résultats|jpo( virtuelle)?|salon( \(option\))?|dossier|réserver tgv max|code|cours)$/i.test(t.t);
+  if (!gen) return t.t;
+  var a = maj(t.t.split(' ').map(function(w){ return /^(JPO|TGV|MAX)$/.test(w) ? w : w.toLowerCase(); }).join(' '));
+  return t.s ? a + ' · ' + t.s.replace(/^candidature /i, '') : a;
+}
 /* les sept jours d’une semaine : l’essentiel de chacun, « max » lignes au plus */
 function joursHTML(lundi, max, sel){
   var h = '';
   for (var i = 0; i < 7; i++){
     var k = plus(lundi, i), d = dt(k), li = [], p = plancher(k);
-    evsJournee(k).forEach(function(e){ li.push({h: '', t: titre(e.titre, false).t, c: cat(e.titre, true, e.src)}); });
+    evsJournee(k).forEach(function(e){ li.push({h: '', t: titreCourt(e.titre), c: cat(e.titre, true, e.src)}); });
     elements(k).forEach(function(o){
       if (debute(o.raw, '🚲') || debute(o.raw, '🚶') || debute(o.raw, '🚈')) return;
       if (o.ev || o.couche === 'dur' || /libre|sourcéane/i.test(o.raw))
-        li.push({h: o.debut, t: titre(o.raw, !o.ev).t, c: cat(o.raw, o.ev, o.src)});
+        li.push({h: o.debut, t: o.ev ? titreCourt(o.raw) : titre(o.raw, !o.ev).t, c: cat(o.raw, o.ev, o.src)});
     });
     h += '<button class="jr' + (k === AUJ ? ' auj' : '') + (k === sel ? ' sel' : '') + '" data-a="jour" data-k="' + k + '"' + (k === sel ? ' aria-current="date"' : '') + '>' +
       '<span class="jd num"><span>' + COURTS[d.getDay()] + '</span><b>' + d.getDate() + '</b></span><span class="ji">' +
@@ -1298,7 +1305,7 @@ function aFaire(min){
     d: maj(dansJ(ecart(pp[0].date))), s: jourCourt(pp[0].date), cls: 'vite', attr: aller('dossier:' + pp[0].cle)});
   var due = reservations().filter(function(r){ return r.q <= AUJ && !E.reserve[r.cle]; });
   if (due.length) l.push({c: 'train', ic: 'billet', lab: 'TGV MAX', t: due.length > 1 ? due.length + ' trains à réserver' : 'Un train à réserver',
-    d: 'À faire', s: 'départ ' + dateCourte(due[0].date), cls: 'vite', attr: aller('suivi:habitudes')});
+    d: 'À faire', s: 'départ ' + dateCourte(due[0].date), cls: 'vite', attr: aller('suivi:habitudes#su-res')});
   virements().filter(function(ev){ var e = ecart(ev.date); return !E.verse[ev.date + '|' + ev.titre.slice(0, 18)] && e <= 3 && e >= -30; }).slice(0, 2).forEach(function(ev){
     n = ecart(ev.date);
     l.push({c: 'argent', ic: 'euro', lab: 'Virement', t: titre(ev.titre, false).t.replace(/PAPA/, 'papa'), d: n < 0 ? 'À verser' : n === 0 ? 'Aujourd’hui' : maj(dansJ(n)),
@@ -1348,7 +1355,7 @@ function reservations(){
   }
   (D.evenements || []).forEach(function(e){
     if (!e.jusqua || e.date < AUJ || ecart(e.date) > 44 || marqueur(e)) return;
-    if (CONTEXTE.test(sansEmoji(e.titre))) return;
+    if (CONTEXTE.test(sansEmoji(e.titre)) || !/^(voyage|train)$/.test(cat(e.titre, true))) return;
     l.push({cle: 'v|' + e.date + '|' + e.titre.slice(0, 18), date: e.date, h: '', t: titre(e.titre, false).t, q: plus(e.date, -30)});
   });
   /* une ouverture vieille de plus d’une semaine est tenue pour traitée, comme dans les versions précédentes */
@@ -1506,7 +1513,7 @@ function fJourAn(k){
   else h += '<div class="grp" style="margin-top:var(--e3)"><div class="vide">Aucune date' + (cach ? ' affichée : ' + cach + ' masquée' + (cach > 1 ? 's' : '') + ' par les filtres' : ' ce jour-là') + '.</div></div>';
   var mj = mesDuJour(k);
   if (mj.length) h += '<div class="h2"><h2>iCloud et mes événements</h2><span>' + mj.length + '</span></div><div class="grp">' + mj.map(function(e){
-    return e.debut ? '<div class="lg" data-c="' + cat(e.titre, true, e.src) + '"><span class="quand court num">' + esc(e.debut) + '</span><span class="pt"></span><span class="tx"><b>' + esc(e.titre) + '</b><span>' + esc(etiquetteMev(e)) + '</span></span></div>'
+    return e.debut ? '<button class="lg" data-c="' + cat(e.titre, true, e.src) + '" data-a="detail" data-i="' + det('ej', {o: {debut: e.debut, fin: e.fin || e.debut, raw: e.titre, note: '', ev: true, src: e.src, e: e}, k: e.date}) + '"><span class="quand court num">' + esc(e.debut) + '</span><span class="pt"></span><span class="tx"><b>' + esc(e.titre) + '</b><span>' + esc(etiquetteMev(e)) + '</span></span>' + CHEV + '</button>'
       : ligneJournee(e); }).join('') + '</div>';
   h += '<button class="btn plein large" style="margin-top:var(--e4)" data-a="mev-neuf" data-k="' + k + '">Ajouter un événement ce jour-là</button>';
   if (D.jours && D.jours[k]) h += '<button class="btn large" style="margin-top:var(--e3)" data-a="jour" data-k="' + k + '">Voir la journée</button>';
@@ -1702,7 +1709,7 @@ function nbSuivi(){ var n = 0; Object.keys(SV).forEach(function(k){ var s = SV[k
 function rSuivi(){
   ['habitudes', 'conges', 'argent'].forEach(function(m){ $('su-b-' + m).setAttribute('aria-pressed', SUVUE === m); $('su-' + m).hidden = SUVUE !== m; });
   $('su-titre').textContent = {habitudes: 'Habitudes', conges: 'Congés', argent: 'Argent'}[SUVUE];
-  $('su-sous').textContent = SUVUE === 'conges' ? (SOLDE ? 'Solde saisi, prioritaire sur les relevés' : 'Soldes du portail RH, sans projection')
+  $('su-sous').textContent = SUVUE === 'conges' ? (SOLDE ? 'Solde saisi, prioritaire sur les relevés' : 'Soldes projetés par le portail RH, tels quels')
     : SUVUE === 'argent' ? 'Virements au calendrier' : 'Semaine du ' + dateCourte(lundiDe(AUJ));
   if (SUVUE === 'conges') rConges();
 
@@ -1726,14 +1733,14 @@ function rSuivi(){
   /* argent : mêmes clés qu’avant (date|18 premiers caractères du titre) */
   var vir = virements(), du = 0, rendu = 0;
   $('su-argent-l').innerHTML = vir.map(function(ev){
-    var m = ev.titre.match(/(\d+[.,]?\d*)\s*€/), montant = m ? parseFloat(m[1].replace(',', '.')) : 0;
+    var m = ev.titre.match(/(\d{1,3}(?:[   ]\d{3})+|\d+)(?:[.,](\d+))?\s*€/), montant = m ? parseFloat(m[1].replace(/[^\d]/g, '') + '.' + (m[2] || '0')) : 0;
     var cle = ev.date + '|' + ev.titre.slice(0, 18), ok = !!E.verse[cle], n = ecart(ev.date);
-    if (/papa/i.test(ev.titre)){ du += montant; if (ok) rendu += montant; }
+    du += montant; if (ok) rendu += montant;
     return '<button class="lg' + (ok ? ' fait' : '') + '" data-c="argent" data-a="verse" data-c2="' + esc(cle) + '" aria-pressed="' + ok + '">' + ROND +
       '<span class="tx"><b>' + esc(titre(ev.titre, false).t.replace(/PAPA/, 'papa')) + '</b><span>' + esc(maj(jourCourt(ev.date))) + '</span></span>' +
       '<span class="dr' + (!ok && n < 0 ? ' vite' : '') + '">' + (ok ? 'Versé' : (n < 0 ? '<b>À verser</b>' : maj(dansJ(n)))) + '</span></button>';
   }).join('') || '<div class="vide">Aucun virement au calendrier.</div>';
-  $('su-dette').textContent = du ? 'reste ' + euros(du - rendu) + ' sur ' + euros(du) : '';
+  $('su-dette').textContent = du ? 'reste ' + euros(du - rendu) + ' à verser sur ' + euros(du) : '';
 
   var res = reservations().filter(function(r){ return r.q <= plus(AUJ, 14); });
   $('su-res').innerHTML = res.map(function(r){
@@ -1759,7 +1766,7 @@ function piecesFaites(c){ var k = cleDossier(c); return piecesDe(c).filter(funct
 function dossiersTries(){
   return candidatures().slice().sort(function(a, b){
     var x = etatDe(a)[2], y = etatDe(b)[2]; if (x !== y) return x - y;
-    var p = (pd(a.cloture) || pd(a.ouverture) || {k: '9999'}).k, q = (pd(b.cloture) || pd(b.ouverture) || {k: '9999'}).k;
+    var cle = function(c){ var o = pd(c.ouverture), f = pd(c.cloture); return ((c.etat === 'pas_encore_ouverte' && o && o.k >= AUJ ? o : f) || {k: '9999'}).k; }, p = cle(a), q = cle(b);
     return p < q ? -1 : p > q ? 1 : 0;
   });
 }
@@ -1768,7 +1775,7 @@ function compte(c){
   if (c.etat === 'fermee') return {b: '', s: 'Fermée', cls: ''};
   if (c.etat === 'pas_encore_ouverte' && ou && ou.k >= AUJ) return {b: jMoins(ecart(ou.k)), s: 'ouvre le ' + dateCourte(ou.k), cls: ''};
   if (cl){ n = ecart(cl.k); return {b: jMoins(n), s: 'clôture le ' + dateCourte(cl.k), cls: (c.etat === 'critique' || (n >= 0 && n <= 3)) ? 'alerte' : (c.etat === 'urgente' ? 'vite' : '')}; }
-  if (c.etat === 'ouverte') return {b: '', s: 'ouverte · clôture non publiée', cls: ''};
+  if (c.etat === 'ouverte') return {b: '', s: 'clôture non publiée', cls: ''};
   return {b: '', s: 'Dates à confirmer', cls: ''};
 }
 /* ── portes ouvertes, réunions d’information et webinaires : « portes_ouvertes » de chaque candidature ──
@@ -1889,7 +1896,7 @@ function rDossiers(){
       '<span>' + esc([c.formation, ville].filter(Boolean).join(', ')) + '</span>' +
       '<span style="margin-top:6px"><span class="tag ' + e[1] + '">' + e[0] + '</span>' + (np ? '&ensp;' + piecesFaites(c) + ' sur ' + np + (np > 1 ? ' pièces' : ' pièce') : '') + '&ensp;' + tagAvancement(cleDossier(c)) + '</span>' +
       prochainePorte(c) + '</span>' +
-      '<span class="dr num ' + x.cls + '">' + (x.b ? '<b>' + x.b + '</b>' : '') + esc(x.s) + '</span>' + CHEV + '</button>';
+      '<span class="dr num ' + x.cls + '" style="max-width:7.5em;white-space:normal">' + (x.b ? '<b>' + x.b + '</b>' : '') + esc(x.s) + '</span>' + CHEV + '</button>';
   }).join('') + '</div>';
   if (sa.length) h += '<div class="h2"><h2>Salons</h2></div><div class="grp">' + sa.sort(function(a, b){ return String(a.date) < String(b.date) ? -1 : 1; }).map(function(s){
     var p = pd(s.date), q = pd(s.jusqua), n = p ? ecart(p.k) : null;
@@ -2638,14 +2645,14 @@ function lienSur(u){ return typeof u === 'string' && /^https?:\/\//i.test(u); }
 function champ(l, v, cls){ return '<div class="lg"><span class="tx"><b>' + esc(l) + '</b></span><span class="dr ' + (cls || '') + '" style="max-width:60%">' + v + '</span></div>'; }
 function fDossier(c){
   var e = etatDe(c), cl = pd(c.cloture), ou = pd(c.ouverture), k = cleDossier(c), pieces = piecesDe(c), x = compte(c), h = '';
-  var ep = Array.isArray(c.epreuves) ? c.epreuves : [];
+  var ep = Array.isArray(c.epreuves) ? c.epreuves : [], actif = /^(ouverte|urgente|critique)$/.test(c.etat);
   $('f-titre').textContent = c.ecole || 'Dossier';
   $('f-sous').textContent = [c.formation, c.ville && c.ville !== 'a_confirmer' ? c.ville : ''].filter(Boolean).join(', ');
   if (lienSur(c.url_candidature) && c.etat !== 'fermee')
     h += '<a class="btn plein large" href="' + esc(c.url_candidature) + '" target="_blank" rel="noopener noreferrer">Candidater</a>';
   h += '<div class="grp">' + champ('État', '<span class="tag ' + e[1] + '">' + e[0] + '</span>') +
-    champ('Ouverture', esc(maj(quand(ou)))) +
-    champ('Clôture', (x.b && cl && c.etat !== 'pas_encore_ouverte' ? '<b>' + x.b + '</b>' : '') + esc(maj(quand(cl))), 'num ' + x.cls) + '</div>';
+    champ('Ouverture', esc(ou ? maj(quand(ou)) : actif ? 'Déjà ouverte' : 'À confirmer')) +
+    champ('Clôture', (x.b && cl && c.etat !== 'pas_encore_ouverte' ? '<b>' + x.b + '</b>' : '') + esc(cl ? maj(quand(cl)) : actif ? 'Non publiée' : 'À confirmer'), 'num ' + x.cls) + '</div>';
   h += suiviHTML(k);
   var po = portesDe(c), pav = po.filter(function(p){ return !p.passee; }), ppa = po.filter(function(p){ return p.passee; }).reverse();
   h += '<div class="h2"><h2>Portes ouvertes</h2><span class="num">' + (pav.length ? pav.length + ' à venir' : '') + '</span></div><div class="grp">' +
@@ -2658,7 +2665,7 @@ function fDossier(c){
   if (ep.length) h += '<div class="h2"><h2>Épreuves et jalons</h2></div><div class="grp">' + ep.map(function(q){
     if (typeof q === 'string') return champ(sansEmoji(q), '');
     var d = pd(q.date), a = pd(q.du), b = pd(q.au);
-    return champ(sansEmoji(q.quoi || 'Épreuve'), esc(d ? quand(d) : (a ? 'du ' + dateCourte(a.k) + (b ? ' au ' + dateCourte(b.k) : '') : (q.periode ? sansEmoji(q.periode) : 'à confirmer'))), 'num');
+    return champ(sansEmoji(q.quoi || 'Épreuve'), esc(d ? quand(d) : (a ? (b && b.k > a.k ? 'du ' + dateCourte(a.k) + ' au ' + dateCourte(b.k) : 'le ' + dateCourte(a.k)) : (q.periode ? sansEmoji(q.periode) : 'à confirmer'))), 'num');
   }).join('') + '</div>';
   h += '<div class="h2"><h2>Conditions</h2></div><div class="grp">' + champ('Voie', esc(VOIES[c.voie] || ouiNon(c.voie))) +
     champ('BUT GIM admis', esc(ouiNon(c.but_gim_eligible)), String(c.but_gim_eligible).toLowerCase() === 'non' ? 'alerte' : '') +
@@ -3109,7 +3116,10 @@ var ACTIONS = {
   aller: function(b){
     var v = b.dataset.v;
     if (v.indexOf('jour:') === 0) allerJour(v.slice(5)); else if (v === 'alertes') ouvrir({t: 'alertes'});
-    else if (v.indexOf('suivi:') === 0){ SUVUE = v.slice(6); montrer('v-suivi'); }
+    else if (v.indexOf('suivi:') === 0){
+      var cible = v.slice(6).split('#'); SUVUE = cible[0]; VUE = 'v-suivi'; rendre(); scrollTo(0, 0);
+      if (cible[1] && $(cible[1])){ var bloc = $(cible[1]).previousElementSibling || $(cible[1]); bloc.scrollIntoView({block: 'start'}); }
+    }
     else if (v.indexOf('dossier:') === 0){
       var c = dossierDe(v.slice(8));
       if (!AVEC_DOSSIERS || !c){ montrer('v-dossiers'); return; }
