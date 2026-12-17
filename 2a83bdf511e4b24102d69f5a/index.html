@@ -780,7 +780,12 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
    (« cap27-sync », « cap27-sync-journal ») ne sont jamais exportés. */
 var D = null, E = {}, UI = {clavier: true}, EVJ = {}, SEM = 0, MODE = 'semaine', PASSE = false, VUE = 'v-jour', F = null, RETOUR = null;
 var SUVUE = 'habitudes';
-var SV = {}, SOLDE = null, CSP = {}, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null;
+var SV = {}, SOLDE = null, CSP = {}, ANF = {candidatures: true, salons: true, alternance: true}, ANM = null, ANT = null;
+/* filtre par type de date (null = tous) : un appui isole le type, les suivants en ajoutent ou en retirent */
+var TYPES_AN = [['cloture', 'Clôtures', ['cloture']], ['ouverture', 'Ouvertures', ['ouverture', 'master']], ['entretien', 'Entretiens et oraux', ['entretien', 'oral']],
+  ['examen', 'Écrits, tests, concours', ['ecrits', 'concours', 'test']], ['resultats', 'Admissibilité et résultats', ['admissibilite', 'resultats']],
+  ['jpo', 'Portes ouvertes et salons', ['jpo', 'salon', 'job_dating', 'possible']], ['alt', 'Alternance et congés', ['alternance', 'conges']]];
+function typeVisible(t){ if (!ANT) return true; for (var i = 0; i < TYPES_AN.length; i++) if (ANT[TYPES_AN[i][0]] && TYPES_AN[i][2].indexOf(t) >= 0) return true; return false; }
 var DET = {}, DETN = {}, LU = 0, invite = null, AVEC_DOSSIERS = null, COUR = null, PLV = false, T = [], DOVUE = 'cand', POV = false;
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var COURTS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
@@ -1427,7 +1432,7 @@ function moisAnnee(){   /* [[an, mois 0-11]] de septembre à août */
   for (var i = 0; i < 12; i++){ l.push([d.getFullYear(), d.getMonth()]); d.setMonth(d.getMonth() + 1); }
   return l;
 }
-function datesVisibles(j){ return (j.dates || []).filter(function(x){ return ANF[x.famille] !== false; }); }
+function datesVisibles(j){ return (j.dates || []).filter(function(x){ return ANF[x.famille] !== false && typeVisible(x.type); }); }
 function teteDe(x){ return x.libelle.lastIndexOf(x.tete, 0) === 0 ? x.tete : x.libelle.split(' — ')[0]; }
 function couleurType(t){ return couleurSure((D.annuel.couleurs || {})[t]); }
 function ligneAn(x){
@@ -1453,7 +1458,9 @@ function rGrille(){
   if (ANM == null){ var x = AUJ.slice(0, 7); ANM = 0; tous.forEach(function(m, i){ if (m[0] + '-' + p2(m[1] + 1) === x) ANM = i; }); }
   var mois = un ? [tous[ANM]] : tous;
   $('an-filtres').innerHTML = FAMILLES.map(function(f){
-    return '<button class="an-f" data-a="anf" data-v="' + f[0] + '" aria-pressed="' + (ANF[f[0]] !== false) + '">' + f[1] + '</button>'; }).join('');
+    return '<button class="an-f" data-a="anf" data-v="' + f[0] + '" aria-pressed="' + (ANF[f[0]] !== false) + '">' + f[1] + '</button>'; }).join('') +
+    '<span class="an-sep" style="flex-basis:100%;height:0"></span><button class="an-f" data-a="ant" data-v="" aria-pressed="' + (!ANT) + '">Tous les types</button>' +
+    TYPES_AN.map(function(t){ return '<button class="an-f" data-a="ant" data-v="' + t[0] + '" aria-pressed="' + (!!(ANT && ANT[t[0]])) + '">' + t[1] + '</button>'; }).join('');
   $('an-mnv').hidden = !un;
   $('an-mois').textContent = NOMS_MOIS[ANM] + ' ' + tous[ANM][0];
   qsa('[data-a="anm"]').forEach(function(b){ b.disabled = (+b.dataset.d < 0 && ANM === 0) || (+b.dataset.d > 0 && ANM === 11); });
@@ -2964,6 +2971,7 @@ var ACTIONS = {
     if (VUE === v) transition(function(){ rendre(); scrollTo(0, 0); }); else montrer(v);
   },
   anf: function(b){ ANF[b.dataset.v] = ANF[b.dataset.v] === false; rendre(); },
+  ant: function(b){ var v = b.dataset.v; if (!v){ ANT = null; } else { ANT = ANT || {}; ANT[v] = !ANT[v]; if (!Object.keys(ANT).some(function(k){ return ANT[k]; })) ANT = null; } rendre(); },
   anm: function(b){ ANM = Math.max(0, Math.min(11, (ANM || 0) + (+b.dataset.d))); rendre(); },
   anj: function(b){ ouvrir({t: 'anj', k: b.dataset.k}); },
   'cg-ok': function(){
