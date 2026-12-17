@@ -1566,7 +1566,7 @@ function ligneEpreuve(x){
     (x.fenetre_jusqua ? '<span>Fenêtre jusqu’au ' + esc(dateCourte(x.fenetre_jusqua)) + ' : le jour exact arrive avec la convocation</span>' : '') + '</span>' + CHEV + '</button>';
 }
 function ligneCti(x){
-  var e = x.e, dr = x.ref ? '<span class="dr num"><b' + (x.couvert ? ' style="color:var(--vert)">Couverte' : ' class="neg">Non couverte') + '</b>' +
+  var e = x.e, dr = x.ref ? '<span class="dr num"><b' + (x.couvert ? ' style="color:var(--vert)">Couverte' : '>À arbitrer') + '</b>' +
     (x.cumul === 1 ? '1er' : x.cumul + 'e') + ' j sur ' + fj(x.ref.cti) + '</span>' : '<span class="dr">Pas de relevé avant</span>';
   return '<button class="lg" data-a="anj" data-k="' + e.date + '"><span class="quand court num">' + esc(dateCourte(e.date)) + '</span><span class="tx"><b>' + esc(e.libelle) + '</b>' +
     (e.fenetre_jusqua ? '<span>Fenêtre jusqu’au ' + esc(dateCourte(e.fenetre_jusqua)) + ' : compte pour un jour</span>' : '') + '</span>' + dr + '</button>';
@@ -1598,7 +1598,7 @@ function rConges(){
       '<span>' + esc(maj(ao.jours != null ? ao.couverture : ao.texte)) + '.</span>' + (ao.remarque ? '<span>' + esc(ao.remarque) + '</span>' : '') + '</span></div></div>';
   }
   h += '<div class="h2"><h2>CTI et épreuves en entreprise</h2><span class="num">' + (n ? ct.couverts + ' sur ' + n + ' couvertes' : 'aucune') + '</span></div><div class="grp">';
-  if (n) h += '<div class="lg"><span class="tx"><b' + (ct.couverts < n ? ' class="neg"' : '') + '>' + (ct.couverts < n ? 'Le CTI ne couvre pas tout : il manque ' + fj(ct.manque) + ' j'
+  if (n) h += '<div class="lg"><span class="tx"><b>' + (ct.couverts < n ? n + ' épreuves tombent un jour d’entreprise : à arbitrer au fil des convocations réelles'
       : 'Le CTI couvre toutes les épreuves') + '</b><span>1 épreuve = 1 jour de CTI (une fenêtre compte pour un jour), comparée au solde ' + (SOLDE ? 'saisi ou ' : '') +
       'relevé le plus proche avant sa date.</span></span></div>';
   h += (ct.liste.map(ligneCti).join('') || '<div class="vide">Aucune épreuve un jour d’entreprise.</div>') + '</div>';
