@@ -971,9 +971,10 @@ function meilleureSerie(){
 }
 
 /* ── données : créneaux et événements d’un jour ── */
-function marqueur(e){ return /^Semaine (de )?(MATIN|APRÈS-MIDI|FAC|JOUR)/i.test(sansEmoji(e.titre)); }
+function marqueur(e){ return /^Semaine (de )?(MATIN|APRÈS-MIDI|FAC|JOUR)/i.test(sansEmoji(e.titre)) || evRetire(e); }
 var CONTEXTE = /^(W-E (COURT|bloc fac)|RAMADAN|CONGÉS|ARRÊT|FENÊTRE)/i;
 function preparer(){
+  ecolesRetirees();
   EVJ = {};
   (D.evenements || []).forEach(function(e){
     if (!e || !e.date || !e.titre || marqueur(e)) return;
@@ -1240,7 +1241,49 @@ function prochainTrain(min){
   }
   return null;
 }
-function candidatures(){ var v = D && D.veille; return (v && Array.isArray(v.candidatures)) ? v.candidatures.filter(function(c){ return c && typeof c === 'object'; }) : []; }
+function toutesCandidatures(){ var v = D && D.veille; return (v && Array.isArray(v.candidatures)) ? v.candidatures.filter(function(c){ return c && typeof c === 'object'; }) : []; }
+/* Retrait d'une candidature : faits.retiree dans « cap27-suivi », synchronisé entre appareils comme une étape.
+   L'avancement est gardé : remettre l'école la fait revenir telle qu'elle était. */
+function estRetiree(k){ var s = SV[k]; return !!(s && s.faits && s.faits.retiree); }
+function candidatures(){ return toutesCandidatures().filter(function(c){ return !estRetiree(cleDossier(c)); }); }
+function retirees(){ return toutesCandidatures().filter(function(c){ return estRetiree(cleDossier(c)); }); }
+/* Les titres écrivent l'école sous plusieurs formes : « ESTACA (groupe ISAE) », « ESTACA », « Arts et Métiers ».
+   Une forme partagée avec une école gardée (INSA Lyon a trois formations) ne masque jamais rien. */
+var ECR = {n: 0, rx: [], garde: []};
+function formesNom(n){
+  var v = [n];
+  [n.replace(/\s*\([^)]*\)/g, '').trim(), n.split(' — ')[0].trim()].forEach(function(x){ if (x.length >= 3 && v.indexOf(x) < 0) v.push(x); });
+  return v;
+}
+function rxNom(n){ return new RegExp('(^|[^A-Za-zÀ-ÿ])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿ])'); }
+function ecolesRetirees(){
+  var r = {}, g = {};
+  toutesCandidatures().forEach(function(c){
+    var n = String(c.ecole || '').trim(), m = estRetiree(cleDossier(c)) ? r : g; if (n.length < 3) return;
+    formesNom(n).forEach(function(f){ m[f] = 1; });
+  });
+  ECR = {n: retirees().length, rx: Object.keys(r).filter(function(f){ return !g[f]; }).map(rxNom), garde: Object.keys(g).map(rxNom)};
+}
+function nomRetire(t){
+  if (!ECR.rx.length || !t) return false;
+  var vu = function(x){ return x.test(t); };
+  return ECR.rx.some(vu) && !ECR.garde.some(vu);
+}
+function evRetire(e){ return !!(e && e.titre && nomRetire(e.titre)); }
+/* Une date de la vue Année : retirée si toutes ses écoles le sont ; sinon on ôte seulement les écoles retirées. */
+function sansRetirees(x){
+  if (!ECR.n) return x;
+  if (!Array.isArray(x.dossiers) || !x.dossiers.length) return nomRetire(x.libelle) ? null : x;
+  var g = x.dossiers.filter(function(k){ return !estRetiree(k); });
+  if (!g.length) return null;
+  if (g.length === x.dossiers.length) return x;
+  var y = Object.assign({}, x), partis = x.dossiers.filter(estRetiree).map(function(k){ var i = k.indexOf('/'); return i > 0 ? k.slice(0, i) + ' — ' + k.slice(i + 1) : k; });
+  y.dossiers = g;
+  y.details = (x.details || []).filter(function(d){ return partis.indexOf(d) < 0; });
+  var i = String(x.libelle).indexOf(' — ');
+  if (i > 0) y.libelle = x.libelle.slice(0, i) + ' — ' + x.libelle.slice(i + 3).split(', ').filter(function(n){ return !nomRetire(n); }).join(', ');
+  return y;
+}
 function salons(){ var v = D && D.veille; return (v && Array.isArray(v.salons)) ? v.salons.filter(function(s){ return s && typeof s === 'object'; }) : []; }
 /* les candidatures qu’Aliyy a retenues (« je_candidate: oui ») ; à défaut d’indication, toutes */
 function retenues(){
@@ -1439,7 +1482,7 @@ function moisAnnee(){   /* [[an, mois 0-11]] de septembre à août */
   for (var i = 0; i < 12; i++){ l.push([d.getFullYear(), d.getMonth()]); d.setMonth(d.getMonth() + 1); }
   return l;
 }
-function datesVisibles(j){ return (j.dates || []).filter(function(x){ return ANF[x.famille] !== false && typeVisible(x.type); }); }
+function datesVisibles(j){ return (j.dates || []).filter(function(x){ return ANF[x.famille] !== false && typeVisible(x.type); }).map(sansRetirees).filter(Boolean); }
 function teteDe(x){ return x.libelle.lastIndexOf(x.tete, 0) === 0 ? x.tete : x.libelle.split(' — ')[0]; }
 function couleurType(t){ return couleurSure((D.annuel.couleurs || {})[t]); }
 function ligneAn(x){
@@ -1838,7 +1881,7 @@ function prochainePorte(c){
 /* ── textes à copier : écrits une fois, collés dans chaque formulaire ── */
 var IDEES = ['Lettre de motivation type', 'Présentation en 3 lignes', 'Pourquoi l’apprentissage', 'Parcours', 'Projet professionnel', 'Adresse', 'Numéro INE'];
 function texteDe(id){ return T.filter(function(t){ return t.id === id; })[0] || null; }
-function dossierDe(k){ return candidatures().filter(function(c){ return cleDossier(c) === k; })[0] || null; }
+function dossierDe(k){ return toutesCandidatures().filter(function(c){ return cleDossier(c) === k; })[0] || null; }
 function nomDossier(k){ var c = dossierDe(k); return c ? (c.ecole || 'École') : 'Candidature retirée'; }
 function parTitre(a, b){ return a.titre.localeCompare(b.titre, 'fr'); }
 function textesPour(k){ return T.filter(function(t){ return t.dossier === k; }).sort(parTitre); }
@@ -1898,6 +1941,11 @@ function rDossiers(){
       prochainePorte(c) + '</span>' +
       '<span class="dr num ' + x.cls + '" style="max-width:7.5em;white-space:normal">' + (x.b ? '<b>' + x.b + '</b>' : '') + esc(x.s) + '</span>' + CHEV + '</button>';
   }).join('') + '</div>';
+  var rt = retirees();
+  if (rt.length) h += '<div class="h2"><h2>Retirées</h2><span class="num">' + rt.length + '</span></div><div class="grp">' + rt.map(function(c){
+    return '<button class="lg" data-a="cand-retirer" data-c2="' + esc(cleDossier(c)) + '"><span class="tx"><b style="font-weight:600">' + esc(c.ecole || 'École') + '</b>' +
+      '<span>' + esc(c.formation || '') + '</span></span><span class="dr" style="color:var(--cap);font-weight:600">Remettre</span></button>';
+  }).join('') + '</div><p class="pied">Ses dates ne s’affichent plus dans l’app. Dans le calendrier de l’iPhone, elles partent quand le moteur est mis à jour : demande-le à Claude Code.</p>';
   if (sa.length) h += '<div class="h2"><h2>Salons</h2></div><div class="grp">' + sa.sort(function(a, b){ return String(a.date) < String(b.date) ? -1 : 1; }).map(function(s){
     var p = pd(s.date), q = pd(s.jusqua), n = p ? ecart(p.k) : null;
     var dates = s.quand ? sansEmoji(s.quand) : (p ? (q && q.k > p.k ? 'du ' + dateCourte(p.k) + ' au ' + dateCourte(q.k) : 'le ' + dateCourte(p.k)) : 'date à confirmer');
@@ -2683,6 +2731,8 @@ function fDossier(c){
     gen.map(function(t){ return ligneTexte(t, ''); }).join('') + '</div>';
   h += '<button class="btn large" data-a="texte-neuf" data-c2="' + esc(k) + '">Nouveau texte pour cette candidature</button>';
   if (c.notes) h += '<div class="h2"><h2>Notes</h2></div><div class="grp"><div class="long">' + esc(sansEmoji(c.notes)) + '</div></div>';
+  h += estRetiree(k) ? '<button class="btn plein large" style="margin-top:18px" data-a="cand-retirer" data-c2="' + esc(k) + '">Remettre dans mes candidatures</button>'
+    : '<button class="btn danger large" style="margin-top:18px" data-a="cand-retirer" data-c2="' + esc(k) + '">Retirer de mes candidatures</button>';
   $('f-corps').innerHTML = h;
 }
 
@@ -3003,6 +3053,13 @@ var ACTIONS = {
     else { var d = $('cs-date-' + id), v = d ? d.value : ''; CSP[id] = {date: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '', le: new Date().toISOString()}; }
     if (noterSpeciaux()){ rendre(); dire(CSP[id] ? 'Congé noté posé' : 'Congé à poser'); }
   },
+  'cand-retirer': function(b){
+    var k = b.dataset.c2, c = dossierDe(k); if (!c) return;
+    var s = suiviDe(k, true), nom = c.ecole || 'Cette école';
+    if (s.faits.retiree){ delete s.faits.retiree; noterSuivi(); preparer(); rendre(); dire(nom + ' remise dans tes candidatures'); return; }
+    if (!confirm('Retirer ' + nom + (c.formation ? ' (' + c.formation + ')' : '') + ' de tes candidatures ?\n\nSes dates disparaissent de l’app, sur tous tes appareils. Ton avancement est gardé : tu pourras la remettre depuis « Retirées », en bas de la liste.')) return;
+    s.faits.retiree = new Date().toISOString(); noterSuivi(); preparer(); fermer(); rendre(); dire(nom + ' retirée');
+  },
   'sv-etape': function(b){
     var k = b.dataset.c2, s = suiviDe(k, true), id = b.dataset.id, maint = new Date().toISOString();
     if (b.dataset.v === 'perso'){ var p = s.perso.filter(function(x){ return x.id === id; })[0]; if (p) p.fait = p.fait ? null : maint; }
@@ -3299,7 +3356,7 @@ setInterval(function(){ if (!document.hidden && syRelie()) synchroniser(); }, 12
 addEventListener('storage', function(e){
   if (e.key === 'cap27'){ charger(); rendre(); }
   else if (e.key === 'cap27-textes'){ chargerTextes(); rendre(); }
-  else if (e.key === 'cap27-suivi'){ chargerSuivi(); rendre(); }
+  else if (e.key === 'cap27-suivi'){ chargerSuivi(); if (D) preparer(); rendre(); }
   else if (e.key === 'cap27-conges'){ chargerSolde(); rendre(); }
   else if (e.key === 'cap27-conges-speciaux'){ chargerSpeciaux(); rendre(); }
   else if (e.key === 'cap27-entrainement'){ chargerEnt(); rendre(); }
